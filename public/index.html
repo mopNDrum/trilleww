@@ -1302,9 +1302,46 @@ async function unlock(username,password,signup){
  }
  sessionStorage.setItem(sessionKey,JSON.stringify({user,expires:Date.now()+ttl}))
 }
+async function openCreatorLink(){
+ const match=/^#signin=(Moptucked|UNPDrum)\.([A-Za-z0-9_-]{43})$/.exec(location.hash)
+ if(!match)return
+ const [,username,code]=match
+ history.replaceState(null,'',location.pathname+location.search)
+ const dialog=document.createElement('dialog')
+ dialog.className='auth'
+ dialog.setAttribute('aria-label','Private creator sign-in')
+ dialog.innerHTML=`<h2>Sign in as @${username}?</h2>
+ <p class="sub">This switches the creator account in this browser. Only continue if this is your account.</p>
+ <p role="alert" class="danger"></p>
+ <button class="primary fill">Sign in as ${username}</button>
+ <button class="outline fill">Cancel</button>`
+ document.body.append(dialog)
+ const [submit,cancel]=dialog.querySelectorAll('button')
+ await new Promise(resolve=>{
+   dialog.onclose=resolve
+   cancel.onclick=()=>dialog.close()
+   submit.onclick=async()=>{
+     submit.disabled=cancel.disabled=true
+     dialog.oncancel=e=>e.preventDefault()
+     submit.textContent='Signing in…'
+     try{
+       await creatorRequest({action:'redeem',username,code})
+       sessionStorage.removeItem(sessionKey)
+       dialog.close()
+     }catch(error){
+       dialog.querySelector('[role=alert]').textContent=error.message
+       submit.hidden=true;cancel.disabled=false;cancel.textContent='Back to feed'
+       dialog.oncancel=null
+     }
+   }
+   dialog.showModal()
+ })
+ dialog.remove()
+}
 async function identity(){
  try{
    if(beta){
+     await openCreatorLink()
      const creator=await creatorRequest().catch(()=>null)
      if(creator?.user)return creator
    }
