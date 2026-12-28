@@ -34,7 +34,7 @@ nav{height:100%;gap:clamp(22px,2.35vw,44px)}nav button{position:relative;height:
 .glass{color:#fff;background:rgba(15,15,18,.54);border:1px solid #ffffff26;backdrop-filter:blur(14px);border-radius:50px}
 .glass:hover,#follow:hover{background:#474749aa}.topline,.heading,.modalHead{justify-content:space-between}.topline{position:absolute;top:1.32rem;left:1.5rem;right:1.5rem}
 #mode{height:2.35rem;padding:0 .82rem;gap:.57rem;font-size:.94rem;font-weight:600}#mode i:last-child{color:#ddd}
-#sound{display:flex;align-items:center;overflow:hidden;height:2.56rem}#mute{height:100%;width:2.48rem}#volume{width:0;opacity:0;margin:0;transition:all .18s}#sound:is(:hover,:focus-within) #volume{opacity:1;margin-right:1rem;width:6rem}
+
 input{accent-color:var(--accent)}input[type=range]{cursor:pointer;min-width:0}
 #description{position:absolute;left:3.5%;bottom:4.85rem;width:calc(93% - 3rem)}
 .artist{gap:.85rem}#artist{font-size:1.06rem;font-weight:600;gap:.65rem}#artist img{width:2.4rem;height:2.4rem;border-radius:50%;border:1.5px solid #ffffffba}
@@ -61,7 +61,7 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(8px)}body:has(dialog[open
 :root{--nav:calc(4rem + env(safe-area-inset-bottom));--head:3.8rem}
 main{padding:0 0 calc(var(--nav) + 1rem)}.shell{width:100%}.bar{height:var(--head);padding:0 1rem}header{border:none}#brand{font-size:1.24rem}#brand svg{width:33px}#profile,#create{display:none}#search{border:none;background:none;width:2rem}#search svg{width:23px;height:23px}
 nav{position:fixed;z-index:4;bottom:0;left:0;right:0;height:var(--nav);background:#0d0d11;padding:0 .6rem env(safe-area-inset-bottom);justify-content:space-around;gap:0}nav button{font-size:.77rem;gap:.24rem;flex-direction:column;width:18%;font-weight:500}nav i,#miniProfile,#miniCreate{display:inline-flex}nav button.active:after{display:none}#miniProfile img{width:1.43rem;height:1.43rem}#miniCreate{height:2.3rem;width:2.9rem;background:var(--accent);border-radius:.8rem;color:white}
-#stage{height:calc(100dvh - var(--head) - var(--nav));aspect-ratio:auto;min-height:25rem;border-radius:0}#screen{object-position:center}#description{left:1.1rem;bottom:4.2rem}#title{font-size:clamp(2rem,9vw,3.5rem);margin:.8rem 0}#artist{font-size:1rem}#artist img{width:2rem;height:2rem}.topline{left:1rem;right:1rem;top:1rem}#actions{right:.8rem;gap:.85rem;bottom:4rem}#actions button{width:2.63rem;height:2.63rem}.player{bottom:.7rem;gap:.62rem}#sound:hover #volume{width:0;margin:0}#sound:focus-within #volume{display:none}.soundrow{gap:.7rem;font-size:.82rem}#use{min-height:2.26rem;padding:.55rem .85rem}
+#stage{height:calc(100dvh - var(--head) - var(--nav));aspect-ratio:auto;min-height:25rem;border-radius:0}#screen{object-position:center}#description{left:1.1rem;bottom:4.2rem}#title{font-size:clamp(2rem,9vw,3.5rem);margin:.8rem 0}#artist{font-size:1rem}#artist img{width:2rem;height:2rem}.topline{left:1rem;right:1rem;top:1rem}#actions{right:.8rem;gap:.85rem;bottom:4rem}#actions button{width:2.63rem;height:2.63rem}.player{bottom:.7rem;gap:.62rem}.soundrow{gap:.7rem;font-size:.82rem}#use{min-height:2.26rem;padding:.55rem .85rem}
 aside,#popular,#browse{margin:1.5rem 1rem}h2{font-size:1.33rem}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}#shelf{grid-auto-columns:42%}.pager button{width:1.9rem;height:1.9rem}dialog{padding:1.1rem}.fields{gap:.6rem}.tabs{gap:.5rem}.tabs button{font-size:.89rem;padding:.6rem .85rem}#browse h1{font-size:2rem}
 }
 @media(max-height:530px) and (orientation:landscape){#stage{min-height:21rem}#actions{gap:.35rem;bottom:3.3rem}#actions button{width:2.2rem;height:2.2rem}#title{font-size:2.2rem}#description{bottom:3.3rem}.player{bottom:.3rem}.topline{top:.6rem}.bar{height:3.5rem}}
@@ -467,15 +467,6 @@ dialog.discussion{margin:0 0 0 auto;height:100dvh;max-height:100dvh;max-width:10
 #deck #review:disabled{visibility:hidden}
 #deck #gallery{justify-self:start;flex-direction:column;gap:4px;width:60px;height:62px;font-size:12px;font-weight:600}
 #deck #gallery svg{width:40px;height:40px;padding:5px;border-radius:10px;background:#18181bbb;border:1px solid #ffffffad}
-#uploadVideo .videoChoices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#uploadVideo .videoChoices button{padding:6px;font-size:13px;gap:5px}
-#uploadVideo button[type=submit]{position:sticky;bottom:0;box-shadow:0 10px 12px #151518}
-@media(max-width:500px){
- dialog.videoUpload{padding:15px}
- #uploadVideo video{height:clamp(150px,calc(90dvh - 424px),42dvh)}
- #uploadVideo .field{margin:9px 0;gap:4px}
- #uploadVideo .field input{padding:10px}
-}
 #deck #cameraDrafts{grid-area:1 / 3;justify-self:end;flex-direction:column;font-size:12px;gap:4px;min-width:60px}
 #shoot.filming #cameraDrafts,#review:enabled+#cameraDrafts{display:none}
 #trayLine{width:100%;gap:9px;margin-bottom:16px;flex:none;font-size:12px;padding:5px 0}
@@ -756,12 +747,6 @@ dialog.discussion[open]{display:flex;flex-direction:column;overflow:hidden;paddi
 }
 /* One mobile post per viewport. The navigation stays outside the moving card. */
 .feedOnly{display:none}
-dialog.videoUpload{width:min(460px,96vw);max-height:92dvh;overflow:auto}
-#uploadVideo video{display:block;width:100%;height:min(34dvh,330px);background:black;border-radius:14px;margin-bottom:12px;object-fit:contain}
-#uploadVideo .field{margin:12px 0}
-#uploadVideo input{font-size:16px}
-#uploadVideo summary{font-size:14px;color:#c1c1ca;cursor:pointer}
-#uploadVideo [role=status]{font-size:14px;margin:14px 0}
 @media(min-width:741px){
  #brand{flex:none}
  .bar,nav{gap:clamp(10px,1.35vw,20px)}
@@ -790,14 +775,14 @@ dialog.videoUpload{width:min(460px,96vw);max-height:92dvh;overflow:auto}
  #stage #movie.portraitPost{object-fit:cover;object-position:center}
  #stage .feedOnly{display:inline-flex}
  #home #stage .topline{inset:env(safe-area-inset-top) 0 auto;padding:7px 8px 24px;gap:0;background:linear-gradient(#0007,transparent);pointer-events:none}
- #home #stage .topline :is(button,#sound){pointer-events:auto;background:none;backdrop-filter:none;border:0;color:white;margin:0;padding:0;min-width:34px;height:42px;filter:drop-shadow(0 1px 3px #0009)}
+ #home #stage .topline button{pointer-events:auto;background:none;backdrop-filter:none;border:0;color:white;margin:0;padding:0;min-width:34px;height:42px;filter:drop-shadow(0 1px 3px #0009)}
  #home #stage .topline #mode,#home #stage .topline #followingTab{font-size:clamp(13px,3.65vw,16px);white-space:nowrap;font-weight:700}
  #stage #mode i{display:none}
  #stage #mode{position:relative;order:3}
  #stage #mode:after{content:"";position:absolute;bottom:1px;height:3px;width:26px;border-radius:5px;background:white}
  #stage #followingTab{order:2;opacity:.85}
  #stage #community{order:1}
- #stage #sound{order:4}
+
  #stage #feedSearch{order:5}
  #home #stage #community.exclusive{color:#ff527a}
  #stage .shade,#stage.headline .shade{background:linear-gradient(transparent 60%,#0002 72%,#000b);box-shadow:none}
@@ -829,10 +814,43 @@ dialog.videoUpload{width:min(460px,96vw);max-height:92dvh;overflow:auto}
 @media(max-width:740px){
  body:has(.discussion[open]) #home #stage:not(:fullscreen):not(.wide){height:calc(var(--threadHeight,100dvh)*.34);box-shadow:0 0 0 150vmax black}
  body:has(.discussion[open]) #stage #movie.portraitPost{object-fit:contain}
-}</style>
+}
+
+/* A selected file stays in the active creation surface. */
+.guided #editor.uploading{min-height:0;background:#09090b}
+#editor.uploading>:not(#uploadVideo){display:none!important}
+#uploadVideo{height:100%;display:grid;grid-template-rows:auto minmax(140px,1fr) auto;background:#09090b;overflow:auto}
+.uploadTop,.uploadButtons,#uploadVideo summary,#uploadVideo label{display:flex;align-items:center;justify-content:space-between}
+.uploadTop{padding:calc(env(safe-area-inset-top) + 5px) 10px 5px;font-size:16px}
+.uploadTop button{height:44px;width:44px}
+.uploadStage{background:black;min-height:0}
+.uploadStage video{display:block;width:100%;height:100%;object-fit:contain}
+.uploadBody{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;padding:12px 16px max(17px,env(safe-area-inset-bottom))}
+#uploadVideo input{border:0;background:#1a1a20;border-radius:12px;padding:11px;font-size:16px;color:white;min-width:0}
+#uploadVideo [name=caption]{background:none;padding:9px 0;border-radius:0}
+#uploadVideo summary{gap:7px;color:#eee;cursor:pointer;font-weight:600;font-size:14px;min-height:40px}
+#uploadVideo summary::-webkit-details-marker{display:none}
+#uploadName{max-width:31vw;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#uploadVideo details[open],.uploadBody>p,.uploadButtons,.uploadBody:has(details[open]) [name=caption]{grid-column:1/-1}
+#uploadVideo label{margin:5px 0;font-size:14px}
+#uploadVideo label input{width:50%}
+#uploadVideo [role=status]{font-size:13px;color:#b5b5bf;border-top:1px solid #ffffff1c;padding:10px 0 5px}
+.uploadButtons{gap:10px}
+.uploadButtons button{flex:1;min-height:48px;padding:8px 4px;font-size:14px;gap:5px;border-radius:15px}
+.uploadButtons .primary{background:#ff375f;color:white;font-size:16px}
+#uploadVideo[aria-busy] .primary{opacity:1;background:#8d2040}
+@media(prefers-reduced-motion:no-preference){
+ #uploadVideo{animation:openPost .2s ease-out}
+ @keyframes openPost{from{opacity:.6;transform:translateX(15px)}}
+}
+#launch{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:#09090b;color:white;transition:opacity .15s}
+#launch strong{font:italic 950 44px/1 Arial,sans-serif;letter-spacing:-3px}
+#launch span{color:#ff375f}
+#launch.ready{opacity:0;pointer-events:none}</style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 40%27%3E%3Crect width=%2740%27 height=%2740%27 rx=%279%27 fill=%27%230a0b0d%27/%3E%3Cpath transform=%27translate(6 0) skewX(-15)%27 fill=%27%23c4fa17%27 d=%27M12 12V5l10-2v9h8v7h-8v8q0 3 4 3h3v7h-8q-9 0-9-8V19H5l-5-3 7-1-3-3Z%27/%3E%3C/svg%3E">
 </head>
 <body>
+<div id="launch" aria-label="Opening TRILLEWW"><strong>trille<span>ww</span></strong></div>
 <header><div class="shell bar">
 <button id="brand" aria-label="trilleww home"><span class="visuallyHidden">trilleww</span><svg id="signature" viewBox="0 0 245 53" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs>
@@ -876,7 +894,6 @@ dialog.videoUpload{width:min(460px,96vw);max-height:92dvh;overflow:auto}
 <button class="glass" id="followingTab">Following</button>
 <button class="glass" id="community" aria-label="Creator Communities" title="Creator Communities" data-icon="person"></button>
 <button class="feedOnly" id="feedSearch" aria-label="Search" data-icon="search"></button>
-<div id="sound" class="glass"><button id="mute" aria-label="Mute" data-icon="volume"></button><input type="range" min="0" max="100" value="74" aria-label="Volume" id="volume"></div>
 </div>
 <div id="description">
 <div class="artist"><button id="artist"></button><button id="follow"></button></div>
@@ -1667,10 +1684,10 @@ function newAge(song,rate,rand){
  return drums
 }
 
-return {newAge}
+return {sequences,newAge}
 })();
 registry.sound=(()=>{
-const {newAge}=registry.newage;
+const {newAge,sequences}=registry.newage;
 // Offline instrument rendering. Notes are scheduled in sample coordinates, one bar = 16 steps.
 let audio,output,gain
 function mixer(){
@@ -1754,10 +1771,27 @@ function renderSong(song,rate=32000){
  }
  return buf
 }
-let lastSong
+let lastSong,preparing,prepared
+// Synthesize the next built-in sound off the swipe thread. Keep one buffer ahead.
+function prepareSound(song){
+ if(!globalThis.Worker||lastSong?.id===song.id||prepared?.id===song.id||preparing?.id===song.id)return
+ preparing?.worker.terminate()
+ const {id,bpm,bars,genre,mood}=song
+ const source='const sequences='+JSON.stringify(sequences)+';\n'+[randomizer,newAge,renderSong].join('\n')+
+   '\nonmessage=e=>{const pcm=renderSong(e.data);postMessage(pcm,[pcm.buffer])}'
+ const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}))
+ try{
+   const worker=new Worker(url)
+   preparing={worker,id}
+   const stop=()=>{worker.terminate();if(preparing?.worker===worker)preparing=null}
+   worker.onerror=stop
+   worker.onmessage=e=>{prepared={id,pcm:e.data};stop()}
+   worker.postMessage({id,bpm,bars,genre,mood})
+ }catch{preparing=null}finally{URL.revokeObjectURL(url)}
+}
 function songBuffer(song){
  if(lastSong?.id===song.id)return lastSong.buffer
- const {audio}=mixer(),pcm=renderSong(song)
+ const {audio}=mixer(),pcm=prepared?.id===song.id?prepared.pcm:renderSong(song)
  const buffer=audio.createBuffer(1,pcm.length,32000)
  buffer.copyToChannel(pcm,0)
  lastSong={id:song.id,buffer}
@@ -1795,7 +1829,7 @@ function waveform(samples,count=160){
  return peaks.map(p=>p/max)
 }
 
-return {mixer,randomizer,renderSong,songBuffer,makeTransport,waveform}
+return {mixer,randomizer,renderSong,prepareSound,songBuffer,makeTransport,waveform}
 })();
 registry.visuals=(()=>{
 const {randomizer}=registry.sound;
@@ -1840,7 +1874,7 @@ function sleeve(c,poster,feed){
  c.restore()
  return {x,y,w:width,h:height,portrait}
 }
-const palette=['#ff3e19','#4293ff','#ff85ba','#ececec','#ff810d','#b47bff','#7cff81','#88bfff','#ff9465','#ff4040','#ff381c','#a2ecee','#eee','#c1ff00','#adcaff','#fb623f']
+const palette=['#ff3e19','#4293ff','#ff85ba','#ececec','#ff810d','#b47bff','#7cff81','#88bfff','#ff9465','#ff4040','#ff381c','#a2ecee','#eeeeee','#c1ff00','#adcaff','#fb623f']
 function crop(c,img,focus=.5){
  const iw=img.videoWidth||img.naturalWidth||img.width,ih=img.videoHeight||img.naturalHeight||img.height
  if(!iw||!ih)return
@@ -2567,7 +2601,7 @@ function capture($,song,save,available){
  async function camera(mode,token,exact=false){
    const v=Object.assign(document.createElement('video'),{muted:true,playsInline:true})
    try{
-     v.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:exact?{exact:mode}:mode,width:{ideal:1280},height:{ideal:720}}})
+     v.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:exact?{exact:mode}:mode,width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}}})
      if(token!==cameraId)throw Error()
      await v.play()
      if(token!==cameraId)throw Error()
@@ -2733,7 +2767,7 @@ function capture($,song,save,available){
  }
  function startPart(){
    const session=take,chunks=[]
-   const writer=new MediaRecorder(session.stream,{videoBitsPerSecond:6500000})
+   const writer=new MediaRecorder(session.stream,{videoBitsPerSecond:8000000})
    writer.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)}
    writer.onstop=()=>{
      if(take!==session||rec!==writer)return
@@ -2821,13 +2855,13 @@ const formats=[
  'video/webm'
 ]
 
-function startExport(stream,handlers,Recorder=MediaRecorder,web=false){
+function startExport(stream,handlers,Recorder=MediaRecorder,web=false,feedBitrate=8000000){
  let lastError
  for(const mimeType of formats){
    let candidate
    try{
      if(Recorder.isTypeSupported&&!Recorder.isTypeSupported(mimeType))continue
-     candidate=new Recorder(stream,{mimeType,videoBitsPerSecond:web?1250000:8000000,audioBitsPerSecond:web?128000:256000})
+     candidate=new Recorder(stream,{mimeType,videoBitsPerSecond:web?feedBitrate:8000000,audioBitsPerSecond:web?192000:256000})
      Object.assign(candidate,handlers)
      candidate.start(1000)
      return candidate
@@ -2917,20 +2951,46 @@ const {tracks,trending}=registry.catalog;
 const {startExport}=registry.export;
 const {mixer}=registry.sound;
 
+// Reserve headroom for audio, MP4 overhead and variable bitrate peaks.
+const feedLimit=40*1024*1024
+async function postCover(source){
+ const w=source.videoWidth||source.width,h=source.videoHeight||source.height
+ const frame=document.createElement('canvas')
+ for(const limit of [1440,1080,720,480]){
+   const scale=Math.min(1,limit/Math.max(w,h))
+   frame.width=Math.max(1,Math.round(w*scale));frame.height=Math.max(1,Math.round(h*scale))
+   frame.getContext('2d').drawImage(source,0,0,frame.width,frame.height)
+   const jpeg=await new Promise(resolve=>frame.toBlob(resolve,'image/jpeg',limit>=1080?.88:.78))
+   if(jpeg&&jpeg.size<=300000)return jpeg
+ }
+ throw Error('Unable to prepare a cover. Try another frame.')
+}
+function feedQuality(seconds){
+ const bitrate=Math.min(8000000,Math.floor(feedLimit*8*.89/Math.max(seconds,1))-192000)
+ return {bitrate,longSide:bitrate>=3000000?1920:1280}
+}
 async function webCopy(item,progress,signal){
  const mb=globalThis.Mediabunny
- if(mb&&globalThis.VideoEncoder){
+ const {bitrate,longSide}=feedQuality(item.duration)
+ signal.throwIfAborted()
+ if(mb){
    const input=new mb.Input({source:new mb.BlobSource(item.blob),formats:[mb.MP4,mb.WEBM,mb.QTFF].filter(Boolean)})
    try{
      const track=await input.getPrimaryVideoTrack()
-     const width=2*Math.max(1,Math.round(track.displayWidth*Math.min(1,960/Math.max(track.displayWidth,track.displayHeight))/2))
+     const audio=await input.getPrimaryAudioTrack()
+     const longest=Math.max(track.displayWidth,track.displayHeight)
+     const width=2*Math.max(1,Math.round(track.displayWidth*Math.min(1,longSide/longest)/2))
+     // Remux compatible streams without a second lossy encode or camera metadata.
+     const copy=track.codec==='avc'&&longest<=1920&&item.blob.size<feedLimit*.98
      const target=new mb.BufferTarget(),output=new mb.Output({format:new mb.Mp4OutputFormat({fastStart:'in-memory'}),target})
-     const job=await mb.Conversion.init({input,output,video:{width,codec:'avc',bitrate:1250000,forceTranscode:true},audio:{codec:'aac',bitrate:128000}})
+     const job=await mb.Conversion.init({input,output,tags:{},
+       video:copy?{codec:'avc'}:{width,codec:'avc',bitrate,forceTranscode:true},
+       audio:copy&&audio?.codec==='aac'?{codec:'aac'}:{codec:'aac',bitrate:192000}})
      if(job.isValid&&!job.discardedTracks.length){
        job.onProgress=p=>progress(Math.floor(100*p))
        signal.addEventListener('abort',()=>job.cancel().catch(()=>{}),{once:true})
        await job.execute()
-       return new Blob([target.buffer],{type:'video/mp4'})
+       if(target.buffer.byteLength<=feedLimit)return new Blob([target.buffer],{type:'video/mp4'})
      }
    }catch{}finally{input.dispose()}
  }
@@ -2947,12 +3007,12 @@ async function webCopy(item,progress,signal){
      signal.addEventListener('abort',fail,{once:true})
      video.onloadeddata=async()=>{
        try{
-         const scale=Math.min(1,960/Math.max(video.videoWidth,video.videoHeight))
+         const scale=Math.min(1,longSide/Math.max(video.videoWidth,video.videoHeight))
          canvas.width=2*Math.round(video.videoWidth*scale/2);canvas.height=2*Math.round(video.videoHeight*scale/2)
          const ctx=canvas.getContext('2d')
          const draw=()=>{ctx.drawImage(video,0,0,canvas.width,canvas.height);progress(Math.min(99,Math.floor(video.currentTime*100/item.duration)));frame=requestAnimationFrame(draw)}
          draw();stream=canvas.captureStream(30);stream.addTrack(bus.stream.getAudioTracks()[0])
-         writer=startExport(stream,{ondataavailable:e=>chunks.push(e.data),onerror:fail,onstop:()=>resolve(new Blob(chunks,{type:writer.mimeType.split(';')[0]}))},MediaRecorder,true)
+         writer=startExport(stream,{ondataavailable:e=>chunks.push(e.data),onerror:fail,onstop:()=>resolve(new Blob(chunks,{type:writer.mimeType.split(';')[0]}))},MediaRecorder,true,bitrate)
          video.onended=()=>writer.stop()
          await video.play()
        }catch{fail()}
@@ -3117,7 +3177,7 @@ function discussion(song,modal,$,profile,toggle,share,user){
  }
 }
 
-return {webCopy,chart,discussion}
+return {postCover,webCopy,chart,discussion}
 })();
 registry.steps=(()=>{
 const {chart}=registry.community;
@@ -3417,7 +3477,7 @@ function workflow(root,$,api){
  const dialog=root.closest('dialog')
  root.insertAdjacentHTML('afterbegin',`
  <section id="shoot">
-   <canvas id="liveFrame" width="720" height="1280"></canvas>
+   <canvas id="liveFrame" width="1080" height="1920"></canvas>
    <video id="partPlayer" playsinline muted hidden></video>
    <div class="flowHead"><button id="exitShoot" aria-label="Close recording">${icon('close',26)}</button>
    <button id="micSwitch" aria-label="Record original audio" aria-pressed="false">${icon('mic',21)}</button><button id="addMusic" aria-label="Add music or change song">${icon('sound',18)}<span id="musicName">Add music</span></button><button id="advanced" aria-label="Recording options" aria-expanded="false">${icon('more',25)}</button></div>
@@ -3669,6 +3729,7 @@ const {scene,crop,flash,filterFrame,ornament,loadFace}=registry.visuals;
 const {isVideo,soundtrackFile}=registry.imports;
 const {startExport,prepareSave,drawWatermark,mobileDevice}=registry.export;
 const {workflow}=registry.workflow;
+const {postCover}=registry.community;
 const {clips,saveProject}=registry.store;
 const {MIN_SECONDS,MAX_SECONDS,videoSeconds,segments,activeCut,fitTakes,stitch,fromPoints,drops,beatShuffle,sourceTime,motion,glitch}=registry.cuts;
 
@@ -3677,11 +3738,7 @@ const filters=['Clean','Archive','Noir','Prism',...faces]
 const videoElement=()=>Object.assign(document.createElement('video'),{muted:true,playsInline:true,loop:true,preload:'auto'})
 const nextFrame=()=>new Promise(r=>requestAnimationFrame(r))
 const sleep=ms=>new Promise(r=>setTimeout(r,ms))
-function thumbnail(c){
- const tiny=document.createElement('canvas')
- tiny.width=360;tiny.height=360;crop(tiny.getContext('2d'),c)
- return new Promise(r=>tiny.toBlob(r,'image/jpeg',.88))
-}
+const thumbnail=postCover
 async function encodeMP4(blob,progress,signal){
  const response=await fetch('/api/jobs',{method:'POST',body:blob,signal})
  if(!response.ok)throw Error('Encoder unavailable')
@@ -4057,7 +4114,12 @@ function studio(root,initial,onSave,options={}){
    e.target.value=''
    if(!files.length||loading)return
    if(options.quickPost&&social&&root.dataset.step==='shoot'&&!videos.length&&!audioFile&&files.length===1){
-     options.quickPost(files[0])
+     flow.stop()
+     options.quickPost(files[0],async file=>{
+       if(disposed)return
+       flow.show('shoot')
+       if(file)await importClips([file])
+     },controller.signal)
      return
    }
    await importClips(files)
@@ -4572,7 +4634,6 @@ function studio(root,initial,onSave,options={}){
      $('cameraDrafts').onclick=options.openDrafts
    }
    $('withoutSong').click()
-   if(options.importClip)importClips([options.importClip])
  }
  else if(options.exportNow){$('lengthEdit').value='auto';exportFromCard()}
  else if(options.upload){flow.ui.library(1);$('audioFile').click()}
@@ -4598,18 +4659,26 @@ registry.app=(()=>{
 const {identity,accountUI,syncPreferences}=registry.account;
 const {tracks,trending,mix,cohorts,regions,fmt}=registry.catalog;
 const {recommend}=registry.rank;
-const {mixer,makeTransport,songBuffer,waveform,randomizer}=registry.sound;
+const {mixer,makeTransport,songBuffer,waveform,randomizer,prepareSound}=registry.sound;
 const {icon,icons,escapeText}=registry.icons;
 const {scopeStorage,clips,localTrack,revokeClip,readProfile,storeProfile,removeProject,localData}=registry.store;
 const {scene,vertical}=registry.visuals;
-const {chart,discussion,webCopy}=registry.community;
+const {chart,discussion,webCopy,postCover}=registry.community;
 const {isVideo}=registry.imports;
 const {studio}=registry.studio;
 const {creatorHeader}=registry.profile;
 const {bindDownload}=registry.export;
 
-const $=s=>document.getElementById(s),dialog=$('dialog'),stage=$('stage'),movie=$('movie')
+const $=s=>document.getElementById(s),dialog=$('dialog'),stage=$('stage')
+let movie=$('movie')
 const local=location.protocol==='file:'||globalThis.TRILLEWW_OFFLINE
+function revealFeed(){
+ const launch=$('launch')
+ if(!launch)return
+ launch.classList.add('ready')
+ setTimeout(()=>launch.remove(),180)
+}
+setTimeout(revealFeed,5500)
 async function initialize(){
  // Remember a tap made while the initial creator session request is in flight.
  let openAccount=false
@@ -4623,7 +4692,9 @@ scopeStorage(account.user?.id)
 const profile=Object.assign({likes:[],following:[],saved:[],events:[],hidden:[],genres:[],age:'',region:'',autoplay:true},account.profile||readProfile())
 const save=()=>{storeProfile(profile);syncPreferences(account,profile,toast)}
 const esc=escapeText
-let edits=[],song,transport,img,peaks=[],tab='feed',mode='For You',queue=[],ranked=[],recent=[],started=false,muted=false,vol=.74
+let edits=[],song,transport,img,peaks=[],tab='feed',mode='For You',queue=[],ranked=[],recent=[],started=false
+let pendingSound=false,playVersion=0,silentClock=null,initialPlayback=true
+let buffered=null,preloadTimer
 let cleanup,toastTimer,lastTime=0,listenSeconds=0,didListen=false,updateId=0,feedClock=0,browseFilter
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches
 const phoneFeed=matchMedia('(max-width:740px) and (orientation:portrait)')
@@ -4685,15 +4756,15 @@ async function refreshFeed(){
    const changed=shared.map(t=>t.id).join()!==next.map(t=>t.id).join()
    shared=next
    const target=new URLSearchParams(location.search).get('track')
-   if(firstFeed&&!started&&tab==='feed'&&!dialog.open&&(!target||get(target)?.remote)){
-     const first=target?get(target):shared.find(t=>!profile.hidden.includes(t.id))
-     if(first)setSong(first,false,false)
+   if(firstFeed&&!started&&tab==='feed'&&!dialog.open){
+     const first=target?get(target):rows.map(p=>get(p.id)).find(t=>t&&!profile.hidden.includes(t.id))
+     if(first)setSong(first,true,false)
    }else if(song.remote&&!get(song.id))setSong(shared[0]||tracks[0],false,false)
    firstFeed=false;rank();sync()
    if(changed&&!dialog.open&&!$('catalog')?.classList.contains('selecting')&&
       ((tab==='profile'&&browseFilter==='Posted Videos')||(tab==='discover'&&browseFilter==='Creator Communities')))showTab(tab,browseFilter)
  }catch{if(firstFeed)toast('Community offline. Showing your local feed.')}
- finally{loadingFeed=false}
+ finally{loadingFeed=false;startFeed()}
 }
 async function likePost(item){
  pendingLikes.add(item.id)
@@ -4740,9 +4811,9 @@ function toggle(key,id){
  if(post&&(post.remote||post.published))likePost(post)
  save();sync();rank()
 }
-function record(kind){
+function record(kind,rerank=true){
  profile.events.push({kind,id:song.id,time:Date.now()})
- profile.events=profile.events.slice(-180);save();rank()
+ profile.events=profile.events.slice(-180);save();if(rerank)rank()
 }
 function isNewListener(){return !profile.events.length&&!profile.genres.length&&!profile.following.length&&!profile.saved.length&&!profile.likes.length&&!profile.region&&!profile.age}
 function setQueue(list){
@@ -4771,6 +4842,7 @@ function setQueue(list){
  queue=candidates.filter(t=>t.id!==song?.id)
  if(mode!=='For You'&&!queue.length&&!candidates.some(t=>t.id===song?.id)){mode='For You';return setQueue(list)}
  $('mode').querySelector('span').textContent=mode
+ scheduleNext()
  $('queue').innerHTML=queue.slice(0,5).map(t=>`<div class="qrow"><button class="qplay" data-play="${t.id}"><span class="thumb"><img src="${t.id===14?t.tile:t.cover}" alt=""><i>${icon('play')}</i></span>${meta(t)}<span class="dur">${fmt(t.duration)}</span></button><button class="rowmenu" data-more="${t.id}" aria-label="Options for ${esc(t.title)}">${icon('more',18)}</button></div>`).join('')||'<p class="sub">You reached the end of this feed.</p>'
 }
 async function rank(){
@@ -5008,7 +5080,7 @@ function paint(t){
  const phase=t*song.bpm/60%1
  scene(c.getContext('2d'),img,song,t,t?Math.exp(-phase*8):0,reduced,4,true)
 }
-function current(){return song.url?movie.currentTime:transport?.pos()||0}
+function current(){return song.url?movie.currentTime:silentClock!==null?Math.min(song.duration,(performance.now()-silentClock)/1000):transport?.pos()||0}
 function playing(){return song.url?!movie.paused:!!transport?.playing}
 function playIcon(){
  const on=playing()
@@ -5019,6 +5091,7 @@ function drawBar(){
  const s=current(),d=song.duration||1
  $('seek').value=Math.round(s*1000/d);$('time').textContent=fmt(s)
  stage.style.setProperty('--played',Math.min(100,s*100/d)+'%')
+ if(phoneFeed.matches)return
  const c=$('wave'),ctx=c.getContext('2d'),count=Math.max(15,Math.round(c.clientWidth/4.6))
  ctx.clearRect(0,0,c.width,c.height)
  for(let i=0;i<count;i++){
@@ -5033,21 +5106,63 @@ function setSong(t,autostart=false,history=true){
  if(history)forward=[]
  if(song){
    if(history&&song.id!==t.id)recent.push(song.id)
-   if(started&&!didListen&&listenSeconds<4&&t.id!==song.id)record('skip')
+   if(started&&!didListen&&listenSeconds<4&&t.id!==song.id)record('skip',false)
    pause()
  }
  transport=null;started=false;listenSeconds=0;didListen=false;lastTime=0;song=t
- movie.removeAttribute('src');movie.load();movie.hidden=!t.url
- if(t.url){movie.poster=t.cover;movie.classList.remove('portraitPost');movie.src=t.url;movie.volume=vol;movie.muted=muted}
+ const ready=buffered?.item===t?buffered:null
+ if(ready)buffered=null
+ if(ready?.video&&!ready.video.error){
+   const previous=movie
+   movie=ready.video;movie.id='movie'
+   previous.replaceWith(movie)
+   previous.onerror=previous.onended=null;previous.removeAttribute('src');previous.load()
+ }else{
+   if(movie.hasAttribute('src')){movie.removeAttribute('src');movie.load()}
+   if(t.url){movie.poster=t.cover;movie.classList.remove('portraitPost');movie.src=t.url}
+ }
+ movie.hidden=!t.url
+ if(t.url){
+   movie.volume=.74;movie.muted=false
+   movie.onloadeddata=revealFeed
+   if(movie.readyState>=2)revealFeed()
+   movie.onloadedmetadata=updateAspect;updateAspect()
+   movie.onended=complete
+   movie.onerror=()=>{if(movie.hasAttribute('src'))toast('Video could not be decoded on this device.')}
+ }
  $('screen').hidden=!!t.url
  const rnd=randomizer(87+(Number(t.id)||0))
  peaks=Array.from({length:175},()=>.12+rnd()*.84)
  $('title').textContent=t.title;stage.classList.toggle('headline',t.id===14);$('genre').textContent=t.genre;$('length').textContent=fmt(t.duration)
  $('artist').innerHTML=`<img src="${t.avatar}" alt="">${esc(t.artist)}`
- img=new Image();img.onload=()=>paint(0);img.src=t.cover;stage.setAttribute('aria-label',t.title+' by '+t.artist)
+ img=ready?.art||new Image();img.onload=()=>{if(t!==song)return;paint(0);if(started&&!t.url)revealFeed()}
+ if(!ready)img.src=t.cover
+ else if(img.naturalWidth)paint(0)
+ stage.setAttribute('aria-label',t.title+' by '+t.artist)
  drawBar();rank();sync();playIcon()
  if(autostart)play()
- else if(!t.url)warm(t)
+ else if(!t.url&&!initialPlayback)warm(t)
+}
+function updateAspect(){movie.classList.toggle('portraitPost',movie.videoHeight>movie.videoWidth*1.4)}
+function scheduleNext(){
+ clearTimeout(preloadTimer)
+ preloadTimer=setTimeout(()=>{
+   if(swipe||dialog.open||document.hidden||tab!=='feed'||!phoneFeed.matches)return
+   const item=neighbor(false)
+   if(buffered?.item===item)return
+   if(buffered?.video){buffered.video.removeAttribute('src');buffered.video.load()}
+   buffered=null
+   if(!item)return
+   const art=new Image();art.src=item.cover
+   buffered={item,art}
+   if(!item.url)prepareSound(item)
+   else if(!navigator.connection?.saveData){
+     const video=document.createElement('video')
+     video.playsInline=true;video.muted=true;video.preload='auto'
+     video.poster=item.cover;video.src=item.url
+     buffered.video=video
+   }
+ },180)
 }
 function warm(t){
  setTimeout(()=>{
@@ -5060,16 +5175,58 @@ function ensure(){
  const b=songBuffer(song)
  transport=makeTransport(b);peaks=waveform(b.getChannelData(0),190)
 }
-function play(){
- started=true
- if(song.url){movie.play().then(playIcon).catch(()=>toast('Tap Play to start this video.'));return}
+function startFeed(){
+ if(!initialPlayback||document.hidden||tab!=='feed'||dialog.open)return
+ initialPlayback=false
+ if(!started)play()
+}
+async function play(){
+ const version=++playVersion
+ started=true;initialPlayback=false
+ if(song.url){
+   if($('launch'))setTimeout(revealFeed,1300)
+   try{await movie.play()}
+   catch(error){
+     if(version!==playVersion||error.name==='AbortError')return
+     if(error.name!=='NotAllowedError')return toast('Tap Play to start this video.')
+     pendingSound=true;movie.muted=true
+     try{await movie.play()}catch{if(version===playVersion)toast('Tap to play')}
+   }
+   if(version===playVersion)playIcon()
+   return
+ }
  try{
-   const {gain}=mixer();gain.gain.value=muted?0:vol
+   if(img?.naturalWidth)revealFeed()
+   const {audio,gain}=mixer();gain.gain.value=.74
    ensure();transport.play();lastTime=current();playIcon()
+   if(audio.state!=='running'){
+     pendingSound=true;silentClock=performance.now()-lastTime*1000
+     audio.resume().then(()=>{if(version===playVersion)syncSound()}).catch(()=>{})
+   }
  }catch{toast('This browser could not start audio. Try Chrome or Edge.')}
 }
-function pause(){movie.pause();transport?.pause();playIcon()}
-function togglePlay(){if(playing())pause();else play()}
+function syncSound(){
+ if(silentClock!==null){const position=current();silentClock=null;transport?.seek(position)}
+ pendingSound=false
+}
+function pause(){
+ playVersion++;movie.pause()
+ const position=silentClock!==null?current():null
+ transport?.pause()
+ if(position!==null)transport?.seek(position)
+ pendingSound=false;silentClock=null;playIcon()
+}
+function togglePlay(){
+ if(pendingSound){
+   if(song.url){movie.muted=false;pendingSound=false;play()}
+   else{
+     const version=playVersion
+     mixer().audio.resume().then(()=>{if(version===playVersion)syncSound()}).catch(()=>{})
+   }
+   return
+ }
+ if(playing())pause();else play()
+}
 function neighbor(back){
  if(back)return get(recent.at(-1))||queue.at(-1)
  const next=get(forward.at(-1))
@@ -5098,15 +5255,13 @@ function complete(){
  if(profile.autoplay)advance()
  else{if(song.url)movie.currentTime=0;else transport?.seek(0);drawBar()}
 }
-movie.onended=complete
-movie.onerror=()=>{if(movie.hasAttribute('src'))toast('Video could not be decoded on this device.')}
 function frame(ms){
  if(playing()&&ms-feedClock>30){
    feedClock=ms
    const t=current()
    listenSeconds+=Math.min(.2,Math.max(0,t-lastTime));lastTime=t
    if(listenSeconds>=5&&!didListen){didListen=true;record('listen')}
-   drawBar();if(!reduced)paint(t)
+   if(!swipe?.distance){drawBar();if(!reduced)paint(t)}
    if(!song.url&&t>=song.duration-.001)complete()
  }
  requestAnimationFrame(frame)
@@ -5145,6 +5300,7 @@ function inbox(){
  })
 }
 function showTab(name,filter){
+ const returning=tab!=='feed'&&name==='feed'
  resetSwipe()
  document.body.classList.remove('feedQueue')
  cardURLs.forEach(url=>URL.revokeObjectURL(url));cardURLs=[]
@@ -5152,7 +5308,11 @@ function showTab(name,filter){
  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===name))
  $('home').hidden=name!=='feed';$('browse').hidden=name==='feed'
  window.scrollTo(0,0)
- if(name==='feed'){refreshFeed();paint(current());drawBar();return}
+ if(name==='feed'){
+   refreshFeed();paint(current());drawBar();scheduleNext()
+   if(returning)queueMicrotask(()=>{if(tab==='feed'&&!dialog.open&&!playing())play()})
+   return
+ }
  pause()
  const mine=name==='profile',lib=name==='library'
  const filters=mine?['Posted Videos','Drafts']:lib?['Liked','Saved','Following','My videos','Drafts','History']:['Trending','Creator Communities','Exclusive Previews','All','New Age',...new Set(tracks.map(t=>t.genre).filter(g=>g!=='New Age'))]
@@ -5279,30 +5439,54 @@ const creatorLabel=()=>account.user?.creator?account.user.name:localData('creato
 function createVideo(){
  make(song,{cameraFirst:true,quickPost:hosted?uploadVideo:null,openDrafts:()=>{close();showTab('profile','Drafts')}})
 }
-function uploadVideo(selected){
- modal('Upload video',`<form id="uploadVideo">
-   <video playsinline controls preload="auto" hidden></video>
-   <input type="file" accept="video/*,.mp4,.mov,.m4v,.webm" hidden>
-   <div class="videoChoices">
-     <button type="button" class="outline" id="pickVideo">${icon('gallery',17)} Choose video</button>
-     <button type="button" class="outline" id="editUpload" disabled>${icon('tune',17)} Edit or add clips</button>
+function uploadVideo(selected,resume,studioSignal){
+ const root=$('editor')
+ root.classList.add('uploading')
+ root.insertAdjacentHTML('beforeend',`<form id="uploadVideo">
+   <div class="uploadTop">
+     <button type="button" id="leaveUpload" aria-label="Back to camera">${icon('back',24)}</button>
+     <strong>Video preview</strong>
+     <button type="button" id="pickVideo" aria-label="Choose another video">${icon('gallery',23)}</button>
    </div>
-   <label class="field">Caption<input name="caption" maxlength="55" placeholder="Add a caption…"></label>
-   <label class="field">Post as<input name="artist" required maxlength="40" value="${esc(creatorLabel())}" ${account.user?.creator?'readonly':''}></label>
-   <details><summary>Sound settings</summary><label class="field">BPM for Use sound<input type="number" name="tempo" min="40" max="240" value="120" required></label></details>
-   <p role="status" class="sub">Up to 3 minutes. Your video keeps its original audio.</p>
-   <button class="primary fill" type="submit" disabled>Post to public feed</button>
- </form>`,'videoUpload')
+   <div class="uploadStage"><video playsinline loop controls preload="auto" hidden></video></div>
+   <input type="file" accept="video/*,.mp4,.mov,.m4v,.webm" hidden>
+   <div class="uploadBody">
+     <input name="caption" aria-label="Caption" maxlength="55" placeholder="Add a caption…" autocomplete="off">
+     <details><summary><span id="uploadName">@${esc(creatorLabel())}</span>${icon('tune',17)}</summary>
+       <label>Post as<input name="artist" required maxlength="40" value="${esc(creatorLabel())}" ${account.user?.creator?'readonly':''}></label>
+       <label>BPM for Use sound<input type="number" name="tempo" min="40" max="240" value="120" required></label>
+     </details>
+     <p role="status"></p>
+     <div class="uploadButtons">
+       <button type="button" class="outline" id="editUpload" disabled>${icon('tune',17)} Edit / add clips</button>
+       <button class="primary" type="submit" disabled>Post ${icon('right',18)}</button>
+     </div>
+   </div>
+ </form>`)
  const form=$('uploadVideo'),video=form.querySelector('video'),picker=form.querySelector('[type=file]')
  const pick=$('pickVideo'),post=form.querySelector('[type=submit]'),status=form.querySelector('[role=status]')
- const controller=new AbortController(),info=message=>status.textContent=message
+ const controller=new AbortController(),info=message=>{if(status.textContent!==message)status.textContent=message}
+ const back=$('leaveUpload'),details=form.querySelector('details')
+ const updateName=()=>{form.querySelector('#uploadName').textContent='@'+form.elements.artist.value.trim()}
+ form.elements.artist.oninput=updateName
+ form.addEventListener('invalid',()=>{details.open=true},true)
+ details.ontoggle=()=>{if(details.open)video.pause()}
  let url,item,owner
  function release(){
    video.pause();video.removeAttribute('src');video.load()
    if(url)URL.revokeObjectURL(url)
    url=null
  }
- cleanup=()=>{controller.abort();release()}
+ function leave(file){
+   studioSignal.removeEventListener('abort',dispose)
+   dispose()
+   resume(file)
+ }
+ function dispose(){
+   controller.abort();release();form.remove();root.classList.remove('uploading')
+ }
+ studioSignal.addEventListener('abort',dispose,{once:true})
+ back.onclick=()=>leave()
  pick.onclick=()=>picker.click()
  const edit=$('editUpload')
  picker.onchange=()=>openFile(picker.files[0])
@@ -5321,32 +5505,30 @@ function uploadVideo(selected){
      if(!video.videoWidth||!Number.isFinite(video.duration)||video.duration<=0)return info('Choose a playable video with a known duration.')
      if(video.duration>180)return info('This video is over 3 minutes. Choose a shorter clip.')
      video.hidden=false
-     pick.textContent='Change video'
      owner=crypto.randomUUID()
      const urlType=({ 'video/quicktime':'mov','video/mp4':'mp4','video/webm':'webm' })[file.type]||file.name.match(/\.(mov|mp4|m4v|webm)$/i)?.[1]||'video'
      item={id:crypto.randomUUID(),genre:'Community',mood:'Original audio',duration:video.duration,blob:file,urlType}
-     video.currentTime=Math.min(.05,video.duration/2)
-     info(fmt(item.duration)+' · Original audio · Public when posted')
-     edit.disabled=post.disabled=false
+     info(fmt(item.duration)+' · Original audio · Public post')
+     edit.disabled=false
+     video.play().catch(()=>{})
    }
+   video.onloadeddata=()=>{if(item&&url===currentURL)post.disabled=false}
    video.src=url
  }
- edit.onclick=()=>make(song,{cameraFirst:true,importClip:item.blob})
+ edit.onclick=()=>leave(item.blob)
  form.onsubmit=async e=>{
    e.preventDefault()
    if(!item||post.disabled)return
    const artist=form.elements.artist.value.trim()
    if(!artist)return info('Enter your creator name.')
-   video.pause()
+   details.open=false;video.pause();video.inert=true
+   form.setAttribute('aria-busy','true')
    edit.disabled=post.disabled=pick.disabled=true
    form.elements.artist.disabled=form.elements.caption.disabled=true
    try{
      mixer()
      if(video.readyState<2)throw Error('Play the preview first, then tap Post.')
-     const frame=document.createElement('canvas'),scale=Math.min(1,540/Math.max(video.videoWidth,video.videoHeight))
-     frame.width=Math.round(video.videoWidth*scale);frame.height=Math.round(video.videoHeight*scale)
-     frame.getContext('2d').drawImage(video,0,0,frame.width,frame.height)
-     item.image=await new Promise(resolve=>frame.toBlob(resolve,'image/jpeg',.82))
+     item.image=await postCover(video)
      controller.signal.throwIfAborted()
      if(!item.image)throw Error('Could not prepare a cover. Try another frame.')
      item.title=form.elements.caption.value.trim()||'Original video'
@@ -5356,6 +5538,7 @@ function uploadVideo(selected){
    }catch(error){
      if(controller.signal.aborted)return
      info(error.message||'Unable to post. Try again.')
+     video.inert=false;form.removeAttribute('aria-busy')
      edit.disabled=post.disabled=pick.disabled=false
      form.elements.artist.disabled=form.elements.caption.disabled=false
    }
@@ -5429,7 +5612,6 @@ $('follow').onclick=()=>toggle('following',song.artist)
 $('feedAccount').onclick=()=>$('profile').click()
 $('feedSearch').onclick=search
 $('feedAvatar').onclick=()=>{if($('feedAvatar').querySelector('span').hidden)artist();else $('follow').click()}
-movie.onloadedmetadata=()=>movie.classList.toggle('portraitPost',movie.videoHeight>movie.videoWidth*1.4)
 $('artist').onclick=artist;$('play').onclick=togglePlay;$('next').onclick=()=>advance()
 $('like').onclick=()=>toggle('likes',song.id);$('save').onclick=()=>{toggle('saved',song.id);toast(profile.saved.includes(song.id)?'Saved to Library':'Removed from saved')}
 $('more').onclick=()=>more(song);$('share').onclick=share
@@ -5439,17 +5621,9 @@ accountUI(account,modal,preferences)
 if(openAccount)$('profile').click()
 $('miniCreate').onclick=$('create').onclick=createVideo
 $('use').onclick=()=>make(song,{selected:true})
-function volume(){
- movie.muted=muted;movie.volume=vol
- try{mixer().gain.gain.value=muted?0:vol}catch{}
- $('mute').setAttribute('aria-label',muted?'Unmute':'Mute')
- $('mute').innerHTML=icon(muted?'mute':'volume')
- $('volume').value=muted?0:vol*100
-}
-$('mute').onclick=()=>{muted=!muted;if(!vol)vol=.74;volume()}
-$('volume').oninput=e=>{vol=e.target.value/100;muted=!vol;volume()}
 function seek(time){
  time=Math.max(0,Math.min(time,song.duration-.025));lastTime=time
+ if(silentClock!==null)silentClock=performance.now()-time*1000
  if(song.url)movie.currentTime=time
  else{ensure();transport.seek(time);paint(time)}
  drawBar()
@@ -5491,7 +5665,8 @@ const offset=y=>'translate3d(0,'+y+'px,0)'
 function settle(from,to){
  slide.style.transform=preview.style.transform=''
  if(reduced){resetSwipe();return}
- const options={duration:210,easing:'cubic-bezier(.2,.72,.25,1)',fill:'forwards'}
+ const duration=140+130*Math.min(1,Math.abs(from)/stage.clientHeight)
+ const options={duration,easing:'cubic-bezier(.18,.76,.24,1)',fill:'forwards'}
  const move=(el,a,b)=>el.animate([{transform:offset(a)},{transform:offset(b)}],options)
  motion=[move(slide,from,0),move(preview,to,to>0?stage.clientHeight:-stage.clientHeight)]
  motion[0].onfinish=e=>{if(motion[0]===e.target)resetSwipe()}
@@ -5500,7 +5675,7 @@ stage.addEventListener('touchstart',e=>{
  resetSwipe();dragged=false
  if(e.touches.length!==1||e.target.closest('input,.topline')||dialog.open)return
  const {clientX:x,clientY:y}=e.touches[0]
- swipe={x,y,time:performance.now(),distance:0}
+ swipe={x,y,time:performance.now(),distance:0,height:stage.clientHeight}
 },{passive:true})
 stage.addEventListener('touchmove',e=>{
  if(!swipe)return
@@ -5512,17 +5687,22 @@ stage.addEventListener('touchmove',e=>{
  dragged=true
  if(e.cancelable)e.preventDefault()
  if(!phoneFeed.matches)return
- const back=dy>0,h=stage.clientHeight
+ const back=dy>0,h=swipe.height
  if(swipe.back!==back){
    swipe.back=back;swipe.target=neighbor(back)
    const t=swipe.target
    preview.hidden=!t
    if(t){
-     const art=new Image()
+     const warm=buffered?.item===t?buffered:null
+     const art=warm?.art||new Image()
      swipe.art=art
-     previewFrame(t)
-     art.onload=()=>{if(swipe?.art===art)previewFrame(t,art)}
-     art.src=t.cover
+     if(warm?.video?.readyState>=2)previewFrame(t,warm.video)
+     else if(art.naturalWidth)previewFrame(t,art)
+     else{
+       previewFrame(t)
+       art.onload=()=>{if(swipe?.art===art)previewFrame(t,art)}
+       if(!warm)art.src=t.cover
+     }
    }
  }
  if(!swipe.target||reduced)return
@@ -5539,7 +5719,7 @@ stage.addEventListener('touchend',e=>{
  if(e.cancelable)e.preventDefault()
  const back=dy>0,h=stage.clientHeight
  if(!phoneFeed.matches){if(Math.abs(dy)>65)advance(back);return}
- const commit=Math.abs(dy)>Math.min(h*.18,115)||(Math.abs(dy)>36&&performance.now()-time<270)
+ const commit=Math.abs(dy)>Math.min(h*.17,108)||(Math.abs(dy)>30&&performance.now()-time<250)
  if(!target||!commit||target!==get(target.id)||(!reduced&&back!==(distance>0))){
    if(distance)settle(distance,distance+(distance>0?-h:h))
    else resetSwipe()
@@ -5547,7 +5727,7 @@ stage.addEventListener('touchend',e=>{
  }
  if(!reduced)previewFrame(song,song.url?(movie.readyState>=2?movie:img):$('screen'))
  advance(back,target)
- if(!target.url&&art?.naturalWidth){img=art;paint(0)}
+ if(!target.url&&art?.naturalWidth&&img!==art){img=art;paint(0)}
  settle(distance+(back?-h:h),distance)
 },{passive:false})
 stage.addEventListener('wheel',e=>{
@@ -5555,7 +5735,7 @@ stage.addEventListener('wheel',e=>{
  e.preventDefault()
  if(performance.now()>cooldown){cooldown=performance.now()+700;advance(e.deltaY<0)}
 },{passive:false})
-stage.onclick=e=>{if(!e.composedPath().some(el=>el.matches?.('button,input,#sound'))&&!dragged)togglePlay();dragged=false}
+stage.onclick=e=>{if(!e.composedPath().some(el=>el.matches?.('button,input'))&&!dragged)togglePlay();dragged=false}
 document.addEventListener('keydown',e=>{
  const key=e.key,el=e.target
  if(key==='Escape')stage.classList.remove('wide')
@@ -5584,10 +5764,21 @@ new ResizeObserver(()=>{paint(current());drawBar();shelfState()}).observe(stage)
 const requested=get(new URLSearchParams(location.search).get('track'))
 const fresh=isNewListener()
 setSong(requested||(fresh?get(mix.find(id=>!profile.hidden.includes(id))):get(recommend(tracks,profile)[0]?.id))||tracks[0]);frame(0);shelfState()
-if(hosted){setInterval(refreshFeed,20000);document.addEventListener('visibilitychange',refreshFeed)}
-clips().then(items=>{edits=items.map(localTrack).reverse();rank();if(tab==='library'||tab==='profile')showTab(tab,browseFilter)}).catch(()=>{}).finally(refreshFeed)
+if(hosted){
+ refreshFeed();setInterval(refreshFeed,20000)
+ document.addEventListener('visibilitychange',refreshFeed)
+ setTimeout(startFeed,3200)
 }
-initialize().catch(e=>{console.error(e);$('toast').textContent='Refresh to retry loading trilleww.';$('toast').className='show'})
+else startFeed()
+clips().then(items=>{
+ const loaded=items.map(localTrack).reverse()
+ edits=[...edits,...loaded.filter(t=>!edits.some(e=>e.id===t.id))]
+ shared=shared.filter(t=>!edits.some(e=>e.id===t.id))
+ rank()
+ if(tab==='library'||tab==='profile')showTab(tab,browseFilter)
+}).catch(()=>{})
+}
+initialize().catch(e=>{revealFeed();console.error(e);$('toast').textContent='Refresh to retry loading trilleww.';$('toast').className='show'})
 
 return {}
 })();</script>

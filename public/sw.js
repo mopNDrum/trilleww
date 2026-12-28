@@ -1,5 +1,5 @@
 // The static build bundles the feed, editor, styles and artwork into index.html.
-const cacheName='trilleww-shell-69dec74e8b223964'
+const cacheName='trilleww-shell-d9b5dae1fd58eea1'
 const shell=['/','/manifest.json','/icons/apple-touch-icon.png','/icons/icon-192.png','/icons/icon-512.png']
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(shell)))
