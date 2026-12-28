@@ -16,11 +16,12 @@ async function creatorLink(name,code,res){
  }
  if(typeof code!=='string'||!/^[-_a-zA-Z0-9]{43}$/.test(code))return invalid()
  const slot=await get(path,{access:'private',useCache:false})
- if(!slot?.etag)return invalid()
+ const etag=slot?.blob?.etag
+ if(!etag)return invalid()
  const data=await new Response(slot.stream).json()
  if(!(data.expires>Date.now())||data.digest!==digest(code))return invalid()
  try{
-   await put(path,'{}',{...options,ifMatch:slot.etag})
+   await put(path,'{}',{...options,ifMatch:etag})
  }catch(e){
    if(e instanceof BlobPreconditionFailedError)return invalid()
    throw e
