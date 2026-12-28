@@ -465,7 +465,19 @@ dialog.discussion{margin:0 0 0 auto;height:100dvh;max-height:100dvh;max-width:10
 @media(max-width:355px){#deck #pauseTake,#deck #flipPaused{padding:0 8px;font-size:13px;gap:3px}}
 #deck #review{justify-self:end;width:auto;min-width:77px;height:40px;gap:2px;padding:0 10px 0 15px;border-radius:24px;font-size:15px;background:var(--pink)}
 #deck #review:disabled{visibility:hidden}
-#deck #gallery{justify-self:start}
+#deck #gallery{justify-self:start;flex-direction:column;gap:4px;width:60px;height:62px;font-size:12px;font-weight:600}
+#deck #gallery svg{width:40px;height:40px;padding:5px;border-radius:10px;background:#18181bbb;border:1px solid #ffffffad}
+#uploadVideo .videoChoices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#uploadVideo .videoChoices button{padding:6px;font-size:13px;gap:5px}
+#uploadVideo button[type=submit]{position:sticky;bottom:0;box-shadow:0 10px 12px #151518}
+@media(max-width:500px){
+ dialog.videoUpload{padding:15px}
+ #uploadVideo video{height:clamp(150px,calc(90dvh - 424px),42dvh)}
+ #uploadVideo .field{margin:9px 0;gap:4px}
+ #uploadVideo .field input{padding:10px}
+}
+#deck #cameraDrafts{grid-area:1 / 3;justify-self:end;flex-direction:column;font-size:12px;gap:4px;min-width:60px}
+#shoot.filming #cameraDrafts,#review:enabled+#cameraDrafts{display:none}
 #trayLine{width:100%;gap:9px;margin-bottom:16px;flex:none;font-size:12px;padding:5px 0}
 #takeCount{font-weight:600;background:#111a;border-radius:10px;padding:5px 7px;flex:none}
 #tray{display:flex;gap:6px;min-width:0;overflow-x:auto;scrollbar-width:none}
@@ -744,6 +756,12 @@ dialog.discussion[open]{display:flex;flex-direction:column;overflow:hidden;paddi
 }
 /* One mobile post per viewport. The navigation stays outside the moving card. */
 .feedOnly{display:none}
+dialog.videoUpload{width:min(460px,96vw);max-height:92dvh;overflow:auto}
+#uploadVideo video{display:block;width:100%;height:min(34dvh,330px);background:black;border-radius:14px;margin-bottom:12px;object-fit:contain}
+#uploadVideo .field{margin:12px 0}
+#uploadVideo input{font-size:16px}
+#uploadVideo summary{font-size:14px;color:#c1c1ca;cursor:pointer}
+#uploadVideo [role=status]{font-size:14px;margin:14px 0}
 @media(min-width:741px){
  #brand{flex:none}
  .bar,nav{gap:clamp(10px,1.35vw,20px)}
@@ -2902,10 +2920,10 @@ const {mixer}=registry.sound;
 async function webCopy(item,progress,signal){
  const mb=globalThis.Mediabunny
  if(mb&&globalThis.VideoEncoder){
-   const input=new mb.Input({source:new mb.BlobSource(item.blob),formats:[mb.MP4,mb.WEBM]})
+   const input=new mb.Input({source:new mb.BlobSource(item.blob),formats:[mb.MP4,mb.WEBM,mb.QTFF].filter(Boolean)})
    try{
      const track=await input.getPrimaryVideoTrack()
-     const width=track.displayWidth>=track.displayHeight?960:540
+     const width=2*Math.max(1,Math.round(track.displayWidth*Math.min(1,960/Math.max(track.displayWidth,track.displayHeight))/2))
      const target=new mb.BufferTarget(),output=new mb.Output({format:new mb.Mp4OutputFormat({fastStart:'in-memory'}),target})
      const job=await mb.Conversion.init({input,output,video:{width,codec:'avc',bitrate:1250000,forceTranscode:true},audio:{codec:'aac',bitrate:128000}})
      if(job.isValid&&!job.discardedTracks.length){
@@ -2919,7 +2937,7 @@ async function webCopy(item,progress,signal){
  signal.throwIfAborted()
  const video=document.createElement('video'),canvas=document.createElement('canvas')
  const {audio}=mixer(),bus=audio.createMediaStreamDestination(),source=audio.createMediaElementSource(video)
- source.connect(bus);video.playsInline=true
+ source.connect(bus);video.playsInline=true;video.preload='auto'
  const url=URL.createObjectURL(item.blob)
  let frame,stream,writer
  try{
@@ -2929,7 +2947,7 @@ async function webCopy(item,progress,signal){
      signal.addEventListener('abort',fail,{once:true})
      video.onloadeddata=async()=>{
        try{
-         const scale=960/Math.max(video.videoWidth,video.videoHeight)
+         const scale=Math.min(1,960/Math.max(video.videoWidth,video.videoHeight))
          canvas.width=2*Math.round(video.videoWidth*scale/2);canvas.height=2*Math.round(video.videoHeight*scale/2)
          const ctx=canvas.getContext('2d')
          const draw=()=>{ctx.drawImage(video,0,0,canvas.width,canvas.height);progress(Math.min(99,Math.floor(video.currentTime*100/item.duration)));frame=requestAnimationFrame(draw)}
@@ -3407,9 +3425,10 @@ function workflow(root,$,api){
    <div id="recordMeter" hidden><div id="recordProgress"></div><div id="angleMarks" aria-hidden="true"></div><span id="recordTime"></span></div>
    <p id="cameraNote" role="status"></p>
    <div id="partActions"><button id="previewPart" hidden>${icon('play',16)}Preview clip</button><button id="redoPart" hidden></button></div>
-   <div id="deck"><button id="gallery" aria-label="Import videos">${icon('gallery',35)}</button>
+   <div id="deck"><button id="gallery" aria-label="Upload videos from Photos or Files">${icon('gallery',30)}<span>Upload</span></button>
    <button id="shutter" aria-label="Record take">${icon('camera',32)}</button>
    <button id="review" disabled>Next ${icon('right',17)}</button>
+   <button id="cameraDrafts" hidden>${icon('folder',26)}Drafts</button>
    <button id="flipPaused" hidden>${icon('flip',21)}Flip</button>
    <button id="pauseTake" hidden></button></div>
    <b id="recordLabel">RECORD</b>
@@ -4037,6 +4056,13 @@ function studio(root,initial,onSave,options={}){
    const files=Array.from(e.target.files)
    e.target.value=''
    if(!files.length||loading)return
+   if(options.quickPost&&social&&root.dataset.step==='shoot'&&!videos.length&&!audioFile&&files.length===1){
+     options.quickPost(files[0])
+     return
+   }
+   await importClips(files)
+ }
+ async function importClips(files){
    const capacity=replacement===null?6-videos.length:1
    if(root.dataset.step==='shoot')$('cameraNote').textContent='Preparing clips…'
    const ok=await loadFiles(files)
@@ -4540,6 +4566,14 @@ function studio(root,initial,onSave,options={}){
  }
  if(options.profilePreview)flow.show('studio')
  if(options.project)restoreDraft(options.project,options.media)
+ else if(options.cameraFirst){
+   if(options.openDrafts){
+     $('cameraDrafts').hidden=false
+     $('cameraDrafts').onclick=options.openDrafts
+   }
+   $('withoutSong').click()
+   if(options.importClip)importClips([options.importClip])
+ }
  else if(options.exportNow){$('lengthEdit').value='auto';exportFromCard()}
  else if(options.upload){flow.ui.library(1);$('audioFile').click()}
  else if(options.localSound){
@@ -4569,6 +4603,7 @@ const {icon,icons,escapeText}=registry.icons;
 const {scopeStorage,clips,localTrack,revokeClip,readProfile,storeProfile,removeProject,localData}=registry.store;
 const {scene,vertical}=registry.visuals;
 const {chart,discussion,webCopy}=registry.community;
+const {isVideo}=registry.imports;
 const {studio}=registry.studio;
 const {creatorHeader}=registry.profile;
 const {bindDownload}=registry.export;
@@ -5099,7 +5134,7 @@ function inbox(){
    ${creators.map((t,i)=>'<button class="activityRow" data-preview="'+i+'">'+image(t)+'<span>'+esc(t.artist)+'<small>'+esc(t.title)+'</small></span>'+icon('play',17)+'</button>').join('')}
  </section>`
  $('friends').onclick=()=>showTab('library','Following')
- $('newStory').onclick=()=>make(song)
+ $('newStory').onclick=createVideo
  $('findCreator').onclick=search
  root.querySelectorAll('[data-preview]').forEach(b=>b.onclick=()=>{
    const t=creators[+b.dataset.preview]
@@ -5153,7 +5188,7 @@ function showTab(name,filter){
  if(!items.length){
    const create=mine||filter==='My videos'
    grid.innerHTML=`<div class="empty">${mine?'Videos you add to Library will appear here on this device.':'No '+esc(filter.toLowerCase())+' here yet.'}<br><button class="outline" id="emptyAction">${create?'Make a video':'Explore sounds'}</button></div>`
-   $('emptyAction').onclick=()=>create?make(song):showTab('discover')
+   $('emptyAction').onclick=()=>create?createVideo():showTab('discover')
  }
 }
 function search(){
@@ -5241,16 +5276,94 @@ async function share(){
    else{await navigator.clipboard.writeText(link);toast(local?'Track name copied':'Private track link copied')}
  }catch(e){if(e.name!=='AbortError'){modal('Share this sound','<input id="shareText" readonly>');$('shareText').value=link;$('shareText').select()}}
 }
-function make(t,options={}){
- pause();if(!t.url&&t===song)record('studio')
- const input=t.url?tracks[t.sourceId]||tracks[0]:t
- if(t.url&&options.selected)options.localSound=t
- modal('Create video','<div id="editor"></div>','studio')
- options.community=hosted
- options.creator=account.user?.creator?account.user.name:localData('creator')?.handle||account.user?.name||'Creator'
- options.lockCreator=!!account.user?.creator
- const owner=crypto.randomUUID()
- const dispose=studio($('editor'),input,async(item,post,info,signal)=>{
+const creatorLabel=()=>account.user?.creator?account.user.name:localData('creator')?.handle||account.user?.name||'Creator'
+function createVideo(){
+ make(song,{cameraFirst:true,quickPost:hosted?uploadVideo:null,openDrafts:()=>{close();showTab('profile','Drafts')}})
+}
+function uploadVideo(selected){
+ modal('Upload video',`<form id="uploadVideo">
+   <video playsinline controls preload="auto" hidden></video>
+   <input type="file" accept="video/*,.mp4,.mov,.m4v,.webm" hidden>
+   <div class="videoChoices">
+     <button type="button" class="outline" id="pickVideo">${icon('gallery',17)} Choose video</button>
+     <button type="button" class="outline" id="editUpload" disabled>${icon('tune',17)} Edit or add clips</button>
+   </div>
+   <label class="field">Caption<input name="caption" maxlength="55" placeholder="Add a caption…"></label>
+   <label class="field">Post as<input name="artist" required maxlength="40" value="${esc(creatorLabel())}" ${account.user?.creator?'readonly':''}></label>
+   <details><summary>Sound settings</summary><label class="field">BPM for Use sound<input type="number" name="tempo" min="40" max="240" value="120" required></label></details>
+   <p role="status" class="sub">Up to 3 minutes. Your video keeps its original audio.</p>
+   <button class="primary fill" type="submit" disabled>Post to public feed</button>
+ </form>`,'videoUpload')
+ const form=$('uploadVideo'),video=form.querySelector('video'),picker=form.querySelector('[type=file]')
+ const pick=$('pickVideo'),post=form.querySelector('[type=submit]'),status=form.querySelector('[role=status]')
+ const controller=new AbortController(),info=message=>status.textContent=message
+ let url,item,owner
+ function release(){
+   video.pause();video.removeAttribute('src');video.load()
+   if(url)URL.revokeObjectURL(url)
+   url=null
+ }
+ cleanup=()=>{controller.abort();release()}
+ pick.onclick=()=>picker.click()
+ const edit=$('editUpload')
+ picker.onchange=()=>openFile(picker.files[0])
+ function openFile(file){
+   if(!file)return
+   picker.value='';release();item=null;edit.disabled=post.disabled=true;video.hidden=true
+   if(!isVideo(file))return info('Choose a video file.')
+   info('Opening video…')
+   url=URL.createObjectURL(file)
+   const currentURL=url
+   video.onerror=()=>{
+     if(url===currentURL){edit.disabled=post.disabled=true;info('Unable to play this file. Try an MP4 video.')}
+   }
+   video.onloadedmetadata=()=>{
+     if(url!==currentURL)return
+     if(!video.videoWidth||!Number.isFinite(video.duration)||video.duration<=0)return info('Choose a playable video with a known duration.')
+     if(video.duration>180)return info('This video is over 3 minutes. Choose a shorter clip.')
+     video.hidden=false
+     pick.textContent='Change video'
+     owner=crypto.randomUUID()
+     const urlType=({ 'video/quicktime':'mov','video/mp4':'mp4','video/webm':'webm' })[file.type]||file.name.match(/\.(mov|mp4|m4v|webm)$/i)?.[1]||'video'
+     item={id:crypto.randomUUID(),genre:'Community',mood:'Original audio',duration:video.duration,blob:file,urlType}
+     video.currentTime=Math.min(.05,video.duration/2)
+     info(fmt(item.duration)+' · Original audio · Public when posted')
+     edit.disabled=post.disabled=false
+   }
+   video.src=url
+ }
+ edit.onclick=()=>make(song,{cameraFirst:true,importClip:item.blob})
+ form.onsubmit=async e=>{
+   e.preventDefault()
+   if(!item||post.disabled)return
+   const artist=form.elements.artist.value.trim()
+   if(!artist)return info('Enter your creator name.')
+   video.pause()
+   edit.disabled=post.disabled=pick.disabled=true
+   form.elements.artist.disabled=form.elements.caption.disabled=true
+   try{
+     mixer()
+     if(video.readyState<2)throw Error('Play the preview first, then tap Post.')
+     const frame=document.createElement('canvas'),scale=Math.min(1,540/Math.max(video.videoWidth,video.videoHeight))
+     frame.width=Math.round(video.videoWidth*scale);frame.height=Math.round(video.videoHeight*scale)
+     frame.getContext('2d').drawImage(video,0,0,frame.width,frame.height)
+     item.image=await new Promise(resolve=>frame.toBlob(resolve,'image/jpeg',.82))
+     controller.signal.throwIfAborted()
+     if(!item.image)throw Error('Could not prepare a cover. Try another frame.')
+     item.title=form.elements.caption.value.trim()||'Original video'
+     item.artist=artist
+     item.bpm=Number(form.elements.tempo.value)
+     await saveVideo(item,true,info,controller.signal,owner)
+   }catch(error){
+     if(controller.signal.aborted)return
+     info(error.message||'Unable to post. Try again.')
+     edit.disabled=post.disabled=pick.disabled=false
+     form.elements.artist.disabled=form.elements.caption.disabled=false
+   }
+ }
+ openFile(selected)
+}
+async function saveVideo(item,post,info,signal,owner){
    if(post){
      mixer()
      info('Preparing a web copy…')
@@ -5283,7 +5396,17 @@ function make(t,options={}){
    shared=shared.filter(t=>t.id!==item.id)
    if(!signal.aborted)choose(created)
    toast(post?'Posted to community':stored?'Saved to Library on this device':'Added for this session only. Download to keep it.')
- },options)
+}
+function make(t,options={}){
+ pause();if(!t.url&&t===song)record('studio')
+ const input=t.url?tracks[t.sourceId]||tracks[0]:t
+ if(t.url&&options.selected)options.localSound=t
+ modal('Create video','<div id="editor"></div>','studio')
+ options.community=hosted
+ options.creator=creatorLabel()
+ options.lockCreator=!!account.user?.creator
+ const owner=crypto.randomUUID()
+ const dispose=studio($('editor'),input,(item,post,info,signal)=>saveVideo(item,post,info,signal,owner),options)
  cleanup=()=>{
    dispose()
    if((tab==='profile'||tab==='library')&&browseFilter==='Drafts')showTab(tab,'Drafts')
@@ -5315,7 +5438,7 @@ $('autoplay').onclick=()=>{profile.autoplay=!profile.autoplay;save();sync()}
 $('search').onclick=search;$('brand').onclick=()=>showTab('feed')
 accountUI(account,modal,preferences)
 if(openAccount)$('profile').click()
-$('miniCreate').onclick=$('create').onclick=()=>make(song)
+$('miniCreate').onclick=$('create').onclick=createVideo
 $('use').onclick=()=>make(song,{selected:true})
 function volume(){
  movie.muted=muted;movie.volume=vol
