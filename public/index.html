@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0b10"><title>TRILLEWW — Underground music videos</title>
-<script>globalThis.TRILLEWW_STATIC=true;globalThis.TRILLEWW_OFFLINE=true;</script>
+<script>globalThis.TRILLEWW_STATIC=true;globalThis.TRILLEWW_OFFLINE=true;globalThis.TRILLEWW_COMMUNITY=true;globalThis.TRILLEWW_VERCEL=true;</script>
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -645,6 +645,102 @@ nav #miniProfile.active svg{color:var(--pink)}
 @media(max-width:390px){
  #editor[data-step=make] #dock{font-size:12px;gap:4px;padding-inline:7px}
  #editor[data-step=make] #dock #post{font-size:12px;padding-inline:7px}
+}
+/* Video discussion */
+body:has(dialog.discussion[open]){overflow:hidden}
+dialog.discussion[open]{display:flex;flex-direction:column;overflow:hidden;padding:12px 14px max(12px,env(safe-area-inset-bottom));background:#151519;color:white;gap:6px;height:var(--threadHeight,100dvh)}
+.discussion .modalHead{justify-content:center;position:relative;margin:0;min-height:34px}
+.discussion .modalHead h2{font-size:15px;letter-spacing:0}
+.discussion .x{position:absolute;right:0;width:32px;height:32px}
+.threadTools,#thread footer,.commentEntry,.bubble,#quickEmoji{display:flex;align-items:center;gap:10px}
+.threadTools{justify-content:space-between;color:#bcbcc6;font-size:13px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.threadTools span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sortThread{flex:none}
+.discussion #thread{flex:1;height:auto;min-height:0;overscroll-behavior:contain}
+#thread article{display:grid;grid-template-columns:36px 1fr auto;gap:10px;border:0;padding:12px 0 4px}
+#thread article.nested{margin-left:42px;grid-template-columns:28px 1fr auto}
+.commentFace{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:50%;overflow:hidden;font-weight:700;background:linear-gradient(135deg,#ff3866,#68295d)}
+.commentFace img{width:100%;height:100%;object-fit:cover}
+.nested .commentFace{width:28px;height:28px}
+#thread b,#thread footer,#thread button{font-size:13px;color:#adadb9}
+#thread button{min-height:32px}
+#thread [aria-pressed=true]{color:var(--pink)}
+#thread [aria-pressed=true] svg{fill:currentColor}
+#thread p{white-space:pre-wrap;margin:3px 0;line-height:1.35}
+.viewReplies{margin-left:46px}
+.threadPhoto{display:block;max-width:min(100%,155px);max-height:190px;border-radius:9px}
+.discussion #socialActions{padding:6px 0;border-top:1px solid var(--line);font-size:13px;gap:16px}
+#socialActions small{margin-left:auto;font-size:11px}
+.discussion #reply{display:block;margin:0}
+#quickEmoji{display:none;justify-content:space-between;margin-bottom:8px;font-size:22px;gap:0}
+#reply:is(.emojis,:has(#commentText:focus)) #quickEmoji{display:flex}
+#replyTo{font-size:13px;padding:6px;color:#ff7896}
+.commentEntry,.bubble{gap:6px}
+.bubble{flex:1;min-width:0;border-radius:22px;background:#28282f;padding:3px 9px}
+#reply #commentText{width:0;padding:8px 2px;background:none;border:none;font-size:16px;color:white}
+.bubble button{font-size:20px;min-width:23px}
+#attachment{width:32px;height:32px;object-fit:cover;border-radius:6px;cursor:pointer}
+#postReply{border-radius:50%;background:var(--pink);width:35px;height:35px;font-size:22px;font-weight:700}
+#postReply:disabled{display:none}
+@media(max-width:740px){
+ body:has(.discussion[open]) #stage{position:fixed;inset:var(--threadTop,0px) 0 auto;z-index:20;height:calc(var(--threadHeight,100dvh)*.34);min-height:0;background:black;box-shadow:0 0 0 150vmax black}
+ body:has(.discussion[open]) #stage>:not(#screen,#movie){display:none}
+ body:has(.discussion[open]) #stage :is(#movie,#screen){object-fit:contain;object-position:center}
+ dialog.discussion[open]{position:fixed;inset:calc(var(--threadTop,0px) + var(--threadHeight,100dvh)*.34) 0 auto;margin:0;width:100%;height:calc(var(--threadHeight,100dvh)*.66);border-radius:20px 20px 0 0;animation:none}
+ .discussion .modalHead{touch-action:none;cursor:grab}
+ .discussion .modalHead:before{content:"";position:absolute;top:-6px;width:34px;height:4px;background:#777780;border-radius:4px}
+ @media(prefers-reduced-motion:no-preference){
+   dialog.discussion[open]{animation:commentsUp .22s ease-out}
+   @keyframes commentsUp{from{transform:translateY(100%)}to{transform:none}}
+ }
+ dialog.discussion::backdrop{background:transparent;backdrop-filter:none}
+ .discussion:has(#commentText:focus) :is(.threadTools,#socialActions){display:none}
+ .discussion:has(#commentText:focus) .commentEntry .commentFace{display:none}
+}
+/* Profile and creator activity */
+#creatorHeader{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:clamp(98px,24vw,190px) 16px 8px;isolation:isolate}
+.coverArt,.coverArt:after{position:absolute;inset:0 0 auto;height:clamp(128px,33vw,230px);z-index:-1;background:repeating-linear-gradient(115deg,transparent 0 30px,#ff8fb511 31px 33px),linear-gradient(120deg,#24102c,#b01b57,#38152c)}
+.coverArt img{width:100%;height:100%;object-fit:cover}
+.coverArt:after{content:"";background:linear-gradient(transparent 20%,#0b0b10);z-index:0}
+#creatorHeader .profileGear{top:10px;right:14px}
+#creatorHeader .profileAvatar{position:absolute;right:18px;top:clamp(78px,20vw,160px);width:clamp(72px,21vw,108px)}
+#browse #creatorHeader h1{margin:0 0 3px;font-size:clamp(25px,7vw,38px)}
+#creatorHeader :is(h1,.handle){max-width:68%;overflow-wrap:anywhere}
+.handle{color:#cac8cf;font-size:14px}
+#creatorHeader .profileCounts{justify-content:flex-start;margin:15px 0;width:min(70%,300px)}
+#creatorHeader .profileCounts>*{width:33%;align-items:start;border:0;font-size:11px}
+#creatorHeader .profileCounts b{font-size:16px}
+#creatorHeader .profileCounts button:first-of-type{order:-1}
+#creatorHeader .profileBio{margin:0;order:1}
+.profileLinks{display:flex;order:2;gap:7px;margin-top:14px;flex-wrap:wrap}
+.profileLinks .outline{padding:7px 12px;min-height:34px;font-size:13px}
+.inboxPage{max-width:650px;margin:auto}
+.storyStrip{display:flex;gap:14px;overflow:auto;padding:14px 0 22px;scrollbar-width:none}
+.storyStrip button{display:block;flex:0 0 74px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:12px}
+.storyStrip :is(i,img),.activityRow :is(i,img){display:grid;place-items:center;border-radius:50%;width:70px;height:70px;margin:0 auto 7px;object-fit:cover;background:#262631;border:2px solid var(--pink);padding:2px}
+.activityRow{display:flex;gap:14px;width:100%;text-align:left;padding:9px 0}
+.activityRow :is(i,img){width:52px;height:52px;margin:0;border:none;padding:0;flex:none}
+#friends i,.storyStrip i{background:var(--pink)}
+.activityRow span{flex:1;min-width:0;font-weight:650;overflow-wrap:anywhere}
+.activityRow small{display:block;font-weight:400;color:#aaaab4;margin-top:4px}
+#creatorPreview{width:100%;height:65dvh;background:black}
+@media(max-width:740px){
+ nav [data-tab=library]{display:none}
+ #browse.creatorPage{margin:0}
+ .creatorPage .cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+ .creatorPage .selectBar{margin:5px 10px}
+ .creatorPage .jacket{margin:0;border-radius:0}
+ .creatorPage .videoCard .meta{position:absolute;bottom:0;left:0;width:100%;padding:18px 6px 6px;background:linear-gradient(transparent,#000b);font-size:12px}
+ .creatorPage .meta small{display:none}
+ .creatorPage .meta strong{display:block;font-size:12px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+ .creatorPage .videoCard:nth-child(3n+1) .options{left:calc(46px - 33vw);right:auto}
+ .creatorPage .videoCard:nth-child(3n+2) .options{left:auto;right:calc(25px - 17vw)}
+ .creatorPage .videoCard:nth-child(3n) .options{right:0;left:auto}
+ #actions{display:flex;flex-direction:column}
+ #actions #comments{order:1}
+ #actions #save{order:2}
+ #actions #share{order:3}
+ #actions #more{order:4}
 }</style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 40%27%3E%3Crect width=%2740%27 height=%2740%27 rx=%279%27 fill=%27%230a0b0d%27/%3E%3Cpath transform=%27translate(6 0) skewX(-15)%27 fill=%27%23c4fa17%27 d=%27M12 12V5l10-2v9h8v7h-8v8q0 3 4 3h3v7h-8q-9 0-9-8V19H5l-5-3 7-1-3-3Z%27/%3E%3C/svg%3E">
 </head>
@@ -669,6 +765,7 @@ nav #miniProfile.active svg{color:var(--pink)}
 <button data-tab="feed" class="active"><i data-icon="feed"></i>Feed</button>
 <button data-tab="discover"><i data-icon="discover"></i>Discover</button>
 <button id="miniCreate" aria-label="Create video" data-icon="plus"></button>
+<button data-tab="inbox"><i data-icon="inbox"></i>Inbox</button>
 <button data-tab="library"><i data-icon="library"></i>Library</button>
 <button id="miniProfile" data-tab="profile"><i data-icon="person"></i>Profile</button>
 </nav>
@@ -676,7 +773,7 @@ nav #miniProfile.active svg{color:var(--pink)}
 <button id="search"><i data-icon="search" data-size="19"></i><span>Search artists, sounds</span></button>
 <button id="projects">Drafts</button>
 <button id="create" class="primary"><i data-icon="plus"></i>Create</button>
-<button id="profile" class="signIn">Sign in</button>
+<button id="profile" class="signIn" disabled>Sign in</button>
 </div></div></header>
 <main class="shell">
 <section id="home">
@@ -911,6 +1008,7 @@ return {featureVector,predict,beatGrid,analyzeAudio,clipAt}
 })();
 registry.icons=(()=>{
 const paths={
+inbox:'<path d="M3 5h18v14H3zM3 13h5l2 3h4l2-3h5"/>',
 download:'<path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',
 folder:'<path d="M2 7V5a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 10h20"/>',
 note:'<rect x="4" y="2" width="16" height="20" rx="3"/><path d="M4 8h16M8 13h8m-8 4h5"/>',
@@ -1076,6 +1174,16 @@ async function creatorRequest(data){
 }
 const sessionKey='offgrid.auth.tab.v1'
 const accountKey=name=>'offgrid.account.v1.'+name.toLowerCase()
+const deviceOnly=offline&&!beta
+const creatorFileKey='trilleww.local-creators.v1'
+function localCreators(){
+ if(!deviceOnly)return {}
+ return globalThis.TRILLEWW_DEVICE_PROFILES||JSON.parse(localStorage.getItem(creatorFileKey)||'{}')
+}
+function deviceRecord(name){
+ const records=localCreators(),key=name.toLowerCase()
+ return Object.hasOwn(records,key)?records[key]:null
+}
 const $=id=>document.getElementById(id)
 const enc=new TextEncoder()
 const fail=message=>{throw new Error(message)}
@@ -1092,7 +1200,9 @@ async function api(action='',data,method='POST'){
 async function unlock(username,password,signup){
  if(!globalThis.crypto?.subtle)fail('Open this file in a recent browser to use accounts.')
  const key=accountKey(username)
- const record=JSON.parse(localStorage.getItem(key)||'null')
+ const stored=localStorage.getItem(key)
+ const record=stored?JSON.parse(stored):deviceRecord(username)
+ if(!record&&!signup&&deviceOnly)fail('No local account with that name. Import your creator profiles or create a device account.')
  if(signup&&record)fail('Username already taken. Try signing in.')
  const salt=record?new Uint8Array(record.salt):crypto.getRandomValues(new Uint8Array(16))
  const iv=record?new Uint8Array(record.iv):crypto.getRandomValues(new Uint8Array(12))
@@ -1110,7 +1220,12 @@ async function unlock(username,password,signup){
    try{
      const plain=await crypto.subtle.decrypt(params,keyMaterial,new Uint8Array(record.data))
      user=JSON.parse(new TextDecoder().decode(plain))
+     if(!stored){
+       if(user.name.toLowerCase()!==username.toLowerCase()||user.id!=='creator-'+username.toLowerCase())throw Error()
+       user={name:user.name,id:user.id}
+     }
    }catch{fail('Incorrect username or password.')}
+   if(!stored&&!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(record))
  }
  sessionStorage.setItem(sessionKey,JSON.stringify({user,expires:Date.now()+ttl}))
 }
@@ -1122,7 +1237,7 @@ async function identity(){
    }
    if(!offline)return await api()
    const info=JSON.parse(sessionStorage.getItem(sessionKey)||'null')
-   if(info?.expires>Date.now()&&info.user?.name&&localStorage.getItem(accountKey(info.user.name)))return info
+   if(info?.expires>Date.now()&&info.user?.name&&!reserved(info.user.name)&&localStorage.getItem(accountKey(info.user.name)))return info
    sessionStorage.removeItem(sessionKey)
  }catch{return {user:null,unavailable:true}}
  return {user:null}
@@ -1159,15 +1274,41 @@ function accountUI(info,modal,preferences){
     <p id="authError" role="alert" class="danger" hidden></p>
     <button type="submit" class="primary fill" id="submitAuth">${signup?'Create account':'Sign in'}</button>
    </form>
+   ${deviceOnly&&!signup&&!globalThis.TRILLEWW_DEVICE_PROFILES?'<button id="importProfiles" class="outline fill">Import creator profiles</button><input id="profileFile" type="file" accept=".json,application/json" hidden><p class="sub" role="status" id="profileNote">Use your private TRILLEWW-Profiles.json file once per browser.</p>':''}
    <div class="switchAuth">${signup?'Already a member?':'New to trilleww?'} <button id="switchAuth">${signup?'Sign in':'Create account'}</button></div>
    <p class="sub note">${beta&&!signup?'Creator logins work across devices. Regular accounts and drafts stay in this browser.':offline?'This account works in this browser on this device. Clearing site data removes it.':'Accounts belong to this local server. Videos stay in your browser.'} Use a unique password.</p>`,'auth')
    const form=$('authForm'),pass=$('pass'),username=$('username'),error=$('authError')
+   if($('importProfiles')){
+     const file=$('profileFile'),note=$('profileNote')
+     if(Object.keys(localCreators()).length)note.textContent='Creator profiles available on this device.'
+     $('importProfiles').onclick=()=>file.click()
+     file.onchange=async()=>{
+       const selected=file.files[0]
+       if(!selected)return
+       file.value=''
+       try{
+         if(selected.size>8192)throw Error()
+         const records=JSON.parse(await selected.text())
+         if(Object.keys(records).length!==2)throw Error()
+         for(const name of ['moptucked','unpdrum']){
+           const {salt,iv,data}=records[name]
+           if(![salt,iv,data].every(a=>Array.isArray(a)&&a.every(n=>Number.isInteger(n)&&n>=0&&n<=255))||
+              salt.length!==16||iv.length!==12||data.length<17)throw Error()
+         }
+         localStorage.setItem(creatorFileKey,JSON.stringify(records))
+         error.hidden=true
+         note.textContent='Profiles imported. Sign in with your existing creator username and password.'
+         username.focus()
+       }catch{note.textContent='Could not import profiles. Choose TRILLEWW-Profiles.json and allow browser storage.'}
+     }
+   }
    document.querySelector('.authArt').style.backgroundImage='url("'+tracks[14].cover+'")'
    $('switchAuth').onclick=()=>login(!signup,username.value)
    $('reveal').onclick=e=>{const reveal=pass.type==='password';pass.type=reveal?'text':'password';e.target.textContent=reveal?'Hide':'Show'}
    form.onsubmit=async e=>{
      e.preventDefault()
-     const name=username.value.trim(),password=pass.value,submit=$('submitAuth'),swap=$('switchAuth')
+     const name=username.value.trim().replace(/^@/,''),submit=$('submitAuth'),swap=$('switchAuth')
+     const password=!signup&&(reserved(name)||deviceRecord(name)&&!localStorage.getItem(accountKey(name)))?pass.value.trim():pass.value
      if(submit.disabled)return
      error.hidden=true
      try{
@@ -1179,7 +1320,7 @@ function accountUI(info,modal,preferences){
        if(reserved(name)){
          if(signup)fail('That creator name is reserved. Choose Sign in.')
          await creatorRequest({username:name,password})
-         if(!(await creatorRequest()).user)fail('Allow cookies in this browser to sign in.')
+         if((await creatorRequest()).user?.name.toLowerCase()!==name.toLowerCase())fail('Allow cookies in this browser to sign in.')
          sessionStorage.removeItem(sessionKey)
        }
        else if(offline)await unlock(name,password,signup)
@@ -1235,16 +1376,16 @@ function creatorHeader(el,user,profile,modal,close,preferences,showTab){
  const photo=info.photo||''
  const avatar=photo=>photo?'<img src="'+escapeText(photo)+'" alt="">':escapeText(handle.slice(0,2).toUpperCase())
  el.innerHTML=`
-   <button class="profileGear" aria-label="Your taste" title="Your taste">${icon('gear',21)}</button>
+   <div class="coverArt">${info.cover?'<img src="'+escapeText(info.cover)+'" alt="">':''}</div><button class="profileGear" aria-label="Your taste" title="Your taste">${icon('gear',21)}</button>
    <div class="profileAvatar">${avatar(photo)}</div>
-   <h1>@${escapeText(handle)}</h1>
+   <h1>${escapeText(info.display||handle)}</h1><div class="handle">@${escapeText(handle)}</div>
    <p class="profileBio">${escapeText(bio||'Making music videos on trilleww.')}</p>
    <div class="profileCounts">
      <span><b>${Number(user?.followerCount)||0}</b>Followers</span>
      <button data-library="Following"><b>${profile.following.length}</b>Following</button>
      <button data-library="Liked"><b>${profile.likes.length}</b>Likes</button>
    </div>
-   <button class="outline editCreator">Edit profile</button>`
+   <div class="profileLinks"><button class="outline editCreator">Edit profile</button><button class="outline" data-library="Saved">Saved</button><button class="outline" data-library="History">Library</button></div>`
  el.querySelector('.profileGear').onclick=preferences
  el.querySelectorAll('[data-library]').forEach(b=>b.onclick=()=>showTab('library',b.dataset.library))
  el.querySelector('.editCreator').onclick=()=>{
@@ -1252,6 +1393,8 @@ function creatorHeader(el,user,profile,modal,close,preferences,showTab){
      <div class="line photoRow"><div class="profileAvatar">${avatar(photo)}</div>
        <button type="button" class="outline">Change photo</button><input type="file" accept="image/*" hidden>
      </div>
+     <button type="button" class="outline" id="coverPick">Change cover</button><input type="file" accept="image/*" id="coverFile" hidden>
+     <label class="field">Display name<input name="display" maxlength="32" value="${escapeText(info.display||'')}"></label>
      <label class="field">Username<input name="handle" required maxlength="30" autocapitalize="none" value="${escapeText(handle)}"></label>
      <label class="field">Bio<textarea name="bio" maxlength="150" rows="3" placeholder="Tell us about yourself">${escapeText(bio)}</textarea></label>
      <p class="sub">Changes stay on this device and won’t change your sign-in.</p>
@@ -1260,27 +1403,37 @@ function creatorHeader(el,user,profile,modal,close,preferences,showTab){
    const form=document.getElementById('creatorForm'),picker=form.querySelector('[type=file]')
    const error=form.querySelector('[role=alert]'),submit=form.querySelector('.primary')
    if(user?.creator)form.elements.handle.readOnly=true
-   let nextPhoto=photo
+   let nextPhoto=photo,nextCover=info.cover||''
+   const cover=form.querySelector('#coverFile'),pick=form.querySelector('#coverPick')
+   pick.onclick=()=>cover.click()
+   cover.onchange=()=>updateImage(cover,true)
    form.querySelector('.photoRow button').onclick=()=>picker.click()
-   picker.onchange=async()=>{
+   picker.onchange=()=>updateImage(picker,false)
+   async function updateImage(picker,wide){
      if(!picker.files.length)return
      const image=new Image(),url=URL.createObjectURL(picker.files[0])
-     submit.disabled=picker.disabled=true;error.textContent=''
+     submit.disabled=pick.disabled=form.querySelector(".photoRow button").disabled=true;error.textContent=''
      try{
        image.src=url;await image.decode()
        const c=document.createElement('canvas'),w=image.naturalWidth,h=image.naturalHeight,n=Math.min(w,h)
+       if(wide){
+         const cw=Math.min(w,h*3),ch=cw/3
+         c.width=960;c.height=320
+         c.getContext('2d').drawImage(image,(w-cw)/2,(h-ch)/2,cw,ch,0,0,960,320)
+         nextCover=c.toDataURL('image/jpeg',.85);pick.textContent='Cover selected ✓';return
+       }
        c.width=c.height=224
        c.getContext('2d').drawImage(image,(w-n)/2,(h-n)/2,n,n,0,0,224,224)
        nextPhoto=c.toDataURL('image/jpeg',.88)
        form.querySelector('.profileAvatar').innerHTML=avatar(nextPhoto)
      }catch{error.textContent='Unable to open this photo. Choose another image.'}
-     finally{URL.revokeObjectURL(url);submit.disabled=picker.disabled=false}
+     finally{URL.revokeObjectURL(url);submit.disabled=pick.disabled=form.querySelector(".photoRow button").disabled=false}
    }
    form.onsubmit=e=>{
      e.preventDefault()
      const name=form.elements.handle.value.trim().replace(/^@+/,'')
      if(!name||/\s/.test(name)){error.textContent='Enter a username without spaces.';return}
-     try{localData('creator',{handle:name,bio:form.elements.bio.value.trim(),photo:nextPhoto})}
+     try{localData('creator',{handle:name,bio:form.elements.bio.value.trim(),display:form.elements.display.value.trim(),cover:nextCover,photo:nextPhoto})}
      catch{error.textContent='Unable to save. Check your browser storage.';return}
      close();creatorHeader(el,user,profile,modal,close,preferences,showTab)
    }
@@ -2691,35 +2844,149 @@ function chart(){
    return `<button class="chartRow" data-sound="${id}"><span>${i+1}</span><img src="${t.tile||t.cover}" alt=""><span><b>${escapeText(t.title)}</b><small>${escapeText(t.artist)}</small></span><small>${t.bpm} BPM</small>${icon('plus',17)}</button>`
  }).join('')
 }
-function discussion(song,modal,$,profile,toggle,share){
- const key='comments.'+song.id
- modal('Comments',`<p class="sub">${escapeText(song.title)} · ${escapeText(song.artist)}</p>
- <div id="socialActions"><button>Like</button><button>Save</button><button>Share</button></div>
- <div id="thread"></div><form id="reply"><input required maxlength="500" aria-label="Comment" placeholder="Add a comment"><button class="primary">Post</button></form><small>Comments are stored on this device.</small>`,'discussion')
+function discussion(song,modal,$,profile,toggle,share,user){
+ const stage=$('stage'),before=stage.getBoundingClientRect()
+ const mobile=matchMedia('(max-width:740px)')
+ const motion=matchMedia('(prefers-reduced-motion:no-preference)')
+ function fitVideo(from){
+   if(!mobile.matches||!motion.matches)return
+   const to=stage.getBoundingClientRect()
+   if(!to.height||!from.height)return
+   const scale=from.height/to.height
+   const dy=from.top-to.top+(from.height-to.height)/2
+   stage.animate([{transform:'translateY('+dy+'px) scale('+scale+')'},{transform:'none'}],{duration:220,easing:'ease-out'})
+ }
+ const key='comments.'+song.id,info=localData('creator')
+ const name=escapeText(user?.name||info.handle||'You')
+ const face='<span class="commentFace">'+(info.photo?'<img src="'+escapeText(info.photo)+'" alt="">':escapeText((user?.name||info.handle||'Y')[0].toUpperCase()))+'</span>'
+ modal('Comments',`
+ <div class="threadTools"><span>${escapeText(song.title)}</span><button id="sortThread">Newest ↓</button></div>
+ <div id="thread"></div>
+ <div id="socialActions"><button>Like</button><button>Save</button><button>Share</button><small>On this device</small></div>
+ <form id="reply">
+ <div id="quickEmoji">${['😭','😂','😁','🥰','😳','😏','🔥'].map(x=>'<button type="button">'+x+'</button>').join('')}</div>
+ <button type="button" id="replyTo" hidden></button>
+ <div class="commentEntry">${face}<div class="bubble"><img id="attachment" alt="Remove photo" hidden><input maxlength="500" id="commentText" aria-label="Comment" placeholder="Add comment…">
+ <button type="button" id="addPhoto" aria-label="Add photo">${icon('gallery',19)}</button>
+ <input id="photoInput" type="file" accept="image/*" hidden>
+ <button type="button" id="emojiToggle" aria-label="Emoji">☺</button><button type="button" id="mention" aria-label="Mention video creator">@</button></div>
+ <button id="postReply" aria-label="Post comment" disabled>↑</button></div>
+ </form>`,'discussion')
  const [like,save,send]=$('socialActions').children
+ const input=$('commentText'),file=$('photoInput'),photo=$('attachment'),form=$('reply'),thread=$('thread')
+ let parent=null,oldest=false,busy=false
+ const expanded=new Set()
+ function compose(){
+   $('replyTo').hidden=parent===null
+   $('replyTo').textContent='Replying to '+(user?.name||info.handle||'You')+'  ×'
+   $('postReply').disabled=busy||(!input.value.trim()&&photo.hidden)
+ }
+ function saveMessages(list){
+   try{localData(key,list);render();return true}
+   catch{alert('Storage full. Your comment was not saved.');return false}
+ }
  function render(){
    like.ariaPressed=String(profile.likes.includes(song.id))
    save.ariaPressed=String(profile.saved.includes(song.id))
    const messages=localData(key)
-   $('thread').innerHTML=messages.length?'':'<p class="sub">Start the conversation.</p>'
-   messages.forEach(({text,time},i)=>{
-     const p=document.createElement('article')
-     p.innerHTML=`<b>You</b> · <small>${new Date(time).toLocaleString()}</small><p>${escapeText(text)}</p><button>Delete</button>`
-     p.lastChild.onclick=()=>{messages.splice(i,1);localData(key,messages);render()}
-     $('thread').append(p)
-   })
+   $('modal-title').textContent=messages.length+(messages.length===1?' comment':' comments')
+   thread.innerHTML=messages.length?'':'<p class="sub">Be the first to comment.</p>'
+   function row(m,nested){
+     const item=document.createElement('article')
+     if(nested)item.className='nested'
+     item.innerHTML=face+'<div><b>'+name+'</b><p>'+escapeText(m.text)+'</p>'+
+       (m.photo?'<img class="threadPhoto" alt="Comment photo" src="'+escapeText(m.photo)+'">':'')+
+       '<footer><time>'+new Date(m.time).toLocaleDateString(undefined,{month:'short',day:'numeric'})+'</time><button>Reply</button><button>Delete</button></footer></div>'+
+       '<button aria-label="Like comment" aria-pressed="'+!!m.liked+'">'+icon('heart',17)+(m.liked?'1':'')+'</button>'
+     const [reply,del,heart]=item.querySelectorAll('button')
+     reply.onclick=()=>{parent=m.parent??m.time;compose();input.focus()}
+     del.onclick=()=>{
+       const children=messages.some(x=>x.parent===m.time)
+       if(children&&!confirm('Delete this comment and its replies?'))return
+       if(saveMessages(messages.filter(x=>x!==m&&x.parent!==m.time))&&parent===m.time){parent=null;compose()}
+     }
+     heart.onclick=()=>{m.liked=!m.liked;saveMessages(messages)}
+     thread.append(item)
+   }
+   const roots=messages.filter(x=>x.parent==null)
+   for(const m of oldest?roots.reverse():roots){
+     row(m,false)
+     const replies=messages.filter(x=>x.parent===m.time).reverse()
+     if(!replies.length)continue
+     const show=expanded.has(m.time),b=document.createElement('button')
+     b.className='viewReplies';b.textContent=show?'Hide replies ⌃':'View '+replies.length+(replies.length===1?' reply':' replies')+' ⌄'
+     b.onclick=()=>{if(show)expanded.delete(m.time);else expanded.add(m.time);render()}
+     thread.append(b)
+     if(show)replies.forEach(x=>row(x,true))
+   }
  }
+ $('sortThread').onclick=e=>{oldest=!oldest;e.target.textContent=oldest?'Oldest ↑':'Newest ↓';render();thread.scrollTop=0}
  like.onclick=()=>{toggle('likes',song.id);render()}
  save.onclick=()=>{toggle('saved',song.id);render()}
  send.onclick=share
- $('reply').onsubmit=e=>{
-   e.preventDefault()
-   const input=e.target.elements[0],text=input.value.trim()
-   if(!text)return
-   try{localData(key,[{text,time:Date.now()},...localData(key)]);input.value='';render()}
-   catch{alert('Storage full. Your comment was not saved.')}
+ $('replyTo').onclick=()=>{parent=null;compose()}
+ input.oninput=compose
+ function insert(value){
+   if(input.value.length+value.length>500)return
+   input.focus();input.setRangeText(value,input.selectionStart,input.selectionEnd,'end');compose()
  }
- render()
+ $('mention').onclick=()=>insert('@'+song.artist.replace(/^@/,'')+' ')
+ $('emojiToggle').onclick=()=>form.classList.toggle('emojis')
+ for(const b of $('quickEmoji').children){b.onmousedown=e=>e.preventDefault();b.onclick=()=>insert(b.textContent)}
+ $('addPhoto').onclick=()=>file.click()
+ photo.onclick=()=>{photo.hidden=true;photo.removeAttribute('src');compose()}
+ file.onchange=async()=>{
+   if(!file.files.length)return
+   const url=URL.createObjectURL(file.files[0]),img=new Image()
+   busy=true;file.disabled=true;compose()
+   try{
+     img.src=url;await img.decode()
+     if(!form.isConnected)return
+     const c=document.createElement('canvas'),ratio=Math.min(1,640/Math.max(img.width,img.height))
+     c.width=Math.max(1,img.width*ratio);c.height=Math.max(1,img.height*ratio)
+     c.getContext('2d').drawImage(img,0,0,c.width,c.height)
+     photo.src=c.toDataURL('image/jpeg',.78);photo.hidden=false
+   }catch{alert('Choose another photo.')}
+   finally{URL.revokeObjectURL(url);file.value='';busy=file.disabled=false;if(form.isConnected)compose()}
+ }
+ form.onsubmit=e=>{
+   e.preventDefault()
+   if($('postReply').disabled)return
+   if(parent!==null)expanded.add(parent)
+   if(!saveMessages([{text:input.value.trim(),time:Date.now(),parent,photo:photo.hidden?'':photo.src},...localData(key)]))return
+   if(parent===null)thread.scrollTop=oldest?thread.scrollHeight:0
+   parent=null;input.value='';photo.click();form.classList.remove('emojis')
+ }
+ const viewport=window.visualViewport
+ const root=document.documentElement
+ const resize=()=>{
+   root.style.setProperty('--threadHeight',(viewport?.height||innerHeight)+'px')
+   root.style.setProperty('--threadTop',(viewport?.offsetTop||0)+'px')
+ }
+ viewport?.addEventListener('scroll',resize)
+ viewport?.addEventListener('resize',resize);resize();render()
+ fitVideo(before)
+ const sheet=$('dialog'),head=sheet.querySelector('.modalHead')
+ let startY
+ head.onpointerdown=e=>{
+   if(!mobile.matches||e.target.closest('button'))return
+   startY=e.clientY;head.setPointerCapture(e.pointerId)
+ }
+ head.onpointermove=e=>{
+   if(startY!=null)sheet.style.translate='0 '+Math.max(0,e.clientY-startY)+'px'
+ }
+ head.onpointerup=head.onpointercancel=e=>{
+   const dismiss=e.type==='pointerup'&&e.clientY-startY>65
+   startY=undefined;sheet.style.translate=''
+   if(dismiss)$('close').click()
+ }
+ return ()=>{
+   const preview={top:viewport?.offsetTop||0,height:(viewport?.height||innerHeight)*.34}
+   viewport?.removeEventListener('resize',resize);viewport?.removeEventListener('scroll',resize)
+   root.style.removeProperty('--threadHeight');root.style.removeProperty('--threadTop')
+   sheet.style.translate='';form.remove();thread.replaceChildren()
+   fitVideo(preview)
+ }
 }
 
 return {webCopy,chart,discussion}
@@ -4199,6 +4466,13 @@ const {bindDownload}=registry.export;
 const $=s=>document.getElementById(s),dialog=$('dialog'),stage=$('stage'),movie=$('movie')
 const local=location.protocol==='file:'||globalThis.TRILLEWW_OFFLINE
 async function initialize(){
+ // Remember a tap made while the initial creator session request is in flight.
+ let openAccount=false
+ $('profile').onclick=()=>{
+   openAccount=true
+   $('profile').textContent='Opening…'
+ }
+ $('profile').disabled=false
 const account=await identity()
 scopeStorage(account.user?.id)
 const profile=Object.assign({likes:[],following:[],saved:[],events:[],hidden:[],genres:[],age:'',region:'',autoplay:true},account.profile||readProfile())
@@ -4209,7 +4483,10 @@ let cleanup,toastTimer,lastTime=0,listenSeconds=0,didListen=false,updateId=0,fee
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches
 const exclusive=t=>t.exclusive||[7,14,15].includes(t.id)
 const hosted=!!globalThis.TRILLEWW_COMMUNITY
+const vercel=!!globalThis.TRILLEWW_VERCEL
 let shared=[],loadingFeed=false,firstFeed=true
+const myVideos=()=>[...edits,...shared.filter(t=>t.mine)]
+const communityPosts=()=>[...edits.filter(t=>t.published),...shared].filter(t=>!profile.hidden.includes(t.id)).sort((a,b)=>(b.created||0)-(a.created||0))
 const all=()=>[...edits,...shared,...tracks]
 const pendingLikes=new Set()
 async function community(path='',method='GET',body,owner,signal){
@@ -4217,8 +4494,10 @@ async function community(path='',method='GET',body,owner,signal){
  if(typeof visitor!=='string'){visitor=crypto.randomUUID();localData('visitor',visitor)}
  const headers={'X-Trilleww-Visitor':visitor}
  if(owner)headers['X-Trilleww-Owner']=owner
+ if(vercel&&path.startsWith('/'))path='?route='+path.slice(1)
+ if(vercel&&body){headers['Content-Type']='application/json';body=JSON.stringify(body)}
  const response=await fetch('/api/community'+path,{method,body,headers,cache:'no-store',signal})
- const data=await response.json()
+ const data=await response.json().catch(()=>{throw Error('Feed unavailable. Check your connection and retry.')})
  if(!response.ok)throw Error(data.error||'Community unavailable.')
  return data
 }
@@ -4235,7 +4514,7 @@ async function refreshFeed(){
    }while(path)
    const next=[]
    for(const p of rows){
-     const url='/api/community/'+p.id+'/'
+     const url=(vercel?'/api/community?route=':'/api/community/')+p.id+'/'
      const own=edits.find(t=>t.id===p.id)
      const t=own||shared.find(v=>v.id===p.id)||{...p,remote:true,url:url+'video',avatar:url+'cover',cover:url+'cover',mood:'Community',urlType:p.mime.includes('mp4')?'mp4':'webm'}
      if(!pendingLikes.has(t.id)){
@@ -4246,8 +4525,9 @@ async function refreshFeed(){
        }
      }
      if(!own)next.push(t)
-     else if(own.owner)own.published=true
+     else if(own.owner){own.published=true;own.created=p.created}
    }
+   const changed=shared.map(t=>t.id).join()!==next.map(t=>t.id).join()
    shared=next
    const target=new URLSearchParams(location.search).get('track')
    if(firstFeed&&!started&&tab==='feed'&&!dialog.open&&(!target||get(target)?.remote)){
@@ -4255,6 +4535,8 @@ async function refreshFeed(){
      if(first)setSong(first,false,false)
    }else if(song.remote&&!get(song.id))setSong(shared[0]||tracks[0],false,false)
    firstFeed=false;rank();sync()
+   if(changed&&!dialog.open&&!$('catalog')?.classList.contains('selecting')&&
+      ((tab==='profile'&&browseFilter==='Posted Videos')||(tab==='discover'&&browseFilter==='Creator Communities')))showTab(tab,browseFilter)
  }catch{if(firstFeed)toast('Community offline. Showing your local feed.')}
  finally{loadingFeed=false}
 }
@@ -4317,7 +4599,12 @@ function setQueue(list){
  $('followingTab').textContent=mode==='Following'?'For You':'Following'
  if(mode==='Following')candidates=candidates.filter(t=>profile.following.includes(t.artist))
  if(mode==='Saved')candidates=profile.saved.map(get).filter(Boolean).reverse()
- if(mode==='My videos')candidates=edits
+ if(mode==='My videos')candidates=myVideos()
+ if(mode==='Community'){
+   candidates=communityPosts()
+   const current=candidates.indexOf(song)
+   if(current>=0)candidates=[...candidates.slice(current+1),...candidates.slice(0,current+1)]
+ }
  
  if(mode==='For You'&&shared.length){
    const regular=candidates.filter(t=>!t.remote&&t.id!==song?.id)
@@ -4367,7 +4654,19 @@ function actions(parent,t,draft){
  function bind(item,url){
    bindDownload(download,direct,item.blob,url,item.urlType||(item.blob.type.includes('mp4')?'mp4':'webm'))
  }
- if(!draft)bind(t,t.url)
+ if(t.remote){
+   download.href=t.url;download.download='trilleww.'+t.urlType
+   dots.addEventListener('click',async()=>{
+     if(download.href.startsWith('blob:'))return
+     try{
+       const response=await fetch(t.url)
+       if(!response.ok)return
+       const blob=await response.blob()
+       if(!box.isConnected)return
+       const url=URL.createObjectURL(blob);cardURLs.push(url);bind({...t,blob},url)
+     }catch{}
+   })
+ }else if(!draft)bind(t,t.url)
  else{
    download.href='#'
    let cached
@@ -4497,9 +4796,9 @@ async function openProfilePlayer(items,index,draft=false){
 }
 async function deleteOwned(item,draft=false){
  const items=Array.isArray(item)?item:[item]
- if(!items.length||!draft&&items.some(t=>!t.local))return
+ if(!items.length||!draft&&items.some(t=>!t.local&&!t.mine))return
  const what=draft?'drafts and their clips':'videos'
- const warning=!draft&&items.some(t=>t.owner)?' Published copies will also be removed from the community Feed.':''
+ const warning=!draft&&items.some(t=>t.owner||t.mine)?' Published copies will also be removed from the community Feed.':''
  if(!confirm('Are you sure? Permanently delete '+items.length+' selected '+what+' from this device?'+warning))return
  close()
  let failed=0
@@ -4511,8 +4810,9 @@ async function deleteOwned(item,draft=false){
  if(tab==='profile'||tab==='library')showTab(tab,browseFilter)
 }
 async function deletePosted(t){
- if(t.owner)await community('/'+t.id,'DELETE',null,t.owner)
- await clips('delete',t.id)
+ if(t.owner||t.mine)await community('/'+t.id,'DELETE',null,t.owner)
+ if(t.local)await clips('delete',t.id)
+ shared=shared.filter(e=>e.id!==t.id)
  edits=edits.filter(e=>e.id!==t.id)
  recent=recent.filter(id=>id!==t.id)
  profile.events=profile.events.filter(e=>e.id!==t.id)
@@ -4520,7 +4820,7 @@ async function deletePosted(t){
  save()
  if(song.id===t.id){started=false;setSong(edits[0]||tracks[0],false,false)}
  else rank()
- revokeClip(t)
+ if(t.local)revokeClip(t)
 }
 let previousHidden=''
 function sync(){
@@ -4617,6 +4917,9 @@ function advance(back=false){
 }
 function complete(){
  if(!started||tab!=='feed')return
+ if(dialog.open&&dialog.classList.contains('discussion')){
+   seek(0);play();return
+ }
  started=false;record('complete');pause()
  if(profile.autoplay)advance()
  else{if(song.url)movie.currentTime=0;else transport?.seek(0);drawBar()}
@@ -4641,6 +4944,32 @@ function tabList(el,labels,selected,fn){
  el.innerHTML=labels.map(label=>`<button class="${selected===label?'sel':''}">${esc(label)}</button>`).join('')
  ;[...el.children].forEach((b,i)=>b.onclick=()=>fn(labels[i]))
 }
+function inbox(){
+ const list=[...communityPosts(),...trending.map(get)].filter(t=>t&&!profile.hidden.includes(t.id))
+ const creators=list.filter((t,i)=>list.findIndex(x=>x.artist===t.artist)===i)
+ const root=$('browse')
+ const image=t=>'<img alt="" src="'+esc(t.avatar||t.cover)+'">'
+ root.innerHTML=`<section class="inboxPage">
+   <div class="heading"><button data-tab="library" aria-label="Library">${icon('library')}</button><h2>Inbox</h2><button id="findCreator" aria-label="Search">${icon('search')}</button></div>
+   <div class="storyStrip"><button id="newStory"><i>${icon('plus')}</i>Create</button>
+   ${creators.map((t,i)=>'<button data-preview="'+i+'">'+image(t)+esc(t.artist)+'</button>').join('')}</div>
+   <button class="activityRow" id="friends"><i>${icon('person')}</i><span>Following<small>${profile.following.length} creators</small></span></button>
+   <button class="activityRow" data-tab="library"><i>${icon('library')}</i><span>Library<small>Saved videos, drafts and history</small></span></button>
+   <h3>Creator updates</h3>
+   ${creators.map((t,i)=>'<button class="activityRow" data-preview="'+i+'">'+image(t)+'<span>'+esc(t.artist)+'<small>'+esc(t.title)+'</small></span>'+icon('play',17)+'</button>').join('')}
+ </section>`
+ $('friends').onclick=()=>showTab('library','Following')
+ $('newStory').onclick=()=>make(song)
+ $('findCreator').onclick=search
+ root.querySelectorAll('[data-preview]').forEach(b=>b.onclick=()=>{
+   const t=creators[+b.dataset.preview]
+   if(!t.url)return choose(t)
+   modal(t.artist,'<video playsinline autoplay controls loop id="creatorPreview"></video><button class="primary fill" id="watchPost">Open in Feed</button>','profilePlayer')
+   const video=$('creatorPreview');video.src=t.url
+   cleanup=()=>{video.pause();video.removeAttribute('src');video.load()}
+   $('watchPost').onclick=()=>choose(t)
+ })
+}
 function showTab(name,filter){
  cardURLs.forEach(url=>URL.revokeObjectURL(url));cardURLs=[]
  tab=name
@@ -4654,6 +4983,7 @@ function showTab(name,filter){
  filter=filter||filters[0]
  browseFilter=filter
  $('browse').classList.toggle('creatorPage',mine)
+ if(name==='inbox')return inbox()
  $('browse').innerHTML=(mine?'<section id="creatorHeader" aria-label="Profile"></section>':`<h1>${lib?'Library':'Discover'}</h1>`)+'<div class="tabs" id="filters"></div><div id="catalog" class="cards"></div>'
  if(mine)creatorHeader($('creatorHeader'),account.user,profile,modal,close,preferences,showTab)
  tabList($('filters'),filters,filter,f=>showTab(name,f))
@@ -4671,10 +5001,10 @@ function showTab(name,filter){
    grid.onclick=e=>{const b=e.target.closest('[data-sound]');if(b)make(tracks[+b.dataset.sound],{selected:true})}
    return
  }
- const rows=mine?edits:lib?({
+ const rows=mine?myVideos():lib?({
    Liked:profile.likes.map(get).reverse(),Saved:profile.saved.map(get).reverse(),Following:all().filter(t=>profile.following.includes(t.artist)),
-   'My videos':edits,History:[...new Set(profile.events.slice().reverse().map(e=>e.id))].map(get)
- })[filter]:[...edits,...trending.map(get)].filter(t=>filter==='All'||t.genre===filter||(filter==='Exclusive Previews'&&exclusive(t))||(filter==='Creator Communities'&&(profile.following.includes(t.artist)||exclusive(t))))
+   'My videos':myVideos(),History:[...new Set(profile.events.slice().reverse().map(e=>e.id))].map(get)
+ })[filter]:[...shared,...edits,...trending.map(get)].filter(t=>filter==='All'||t.genre===filter||(filter==='Exclusive Previews'&&exclusive(t))||(filter==='Creator Communities'&&(t.remote||t.published||profile.following.includes(t.artist)||exclusive(t))))
  const items=rows.filter(Boolean)
  if(mine||lib)libraryCards(grid,items)
  else grid.innerHTML=cards(items)
@@ -4735,7 +5065,7 @@ function more(t){
 }
 function artist(){
  const name=song.artist
- if(song.local||song.artist==='You'){showTab('profile');return}
+ if(song.local||song.mine||song.artist==='You'&&!song.remote){showTab('profile');return}
  modal(name,`<div class="line"><img class="portrait" src="${song.avatar}" alt=""><span>${esc(song.genre)} · ${esc(song.region||'Independent')}</span><button class="outline" id="fArtist">${profile.following.includes(name)?'Following':'Follow'}</button></div><p class="sub">Sounds by ${esc(name)}</p>`+all().filter(t=>t.artist===name).map(t=>`<button class="entry" data-play="${t.id}"><img src="${t.id===14?t.tile:t.cover}" alt="">${meta(t)}</button>`).join(''))
  $('fArtist').onclick=()=>{toggle('following',name);close()}
 }
@@ -4786,8 +5116,19 @@ function make(t,options={}){
      item.owner=owner
      await clips('save',item)
      info('Posting to community…')
-     await community('','POST',form,null,signal)
-     item.published=true
+     if(vercel){
+       if(video.size>40*1024*1024)throw Error('Web copy exceeds 40 MB. Try a shorter video.')
+       const meta={id:item.id,title:item.title,artist:item.artist,genre:item.genre,duration:item.duration,bpm:item.bpm,mime:video.type.split(';')[0]}
+       const {upload}=await community('','POST',meta,owner,signal)
+       const sent=await fetch(upload,{method:'PUT',headers:{'Content-Type':meta.mime,'X-Content-Type':meta.mime},body:video,signal})
+       if(!sent.ok)throw Error('Video upload failed. Your original is saved locally. Retry Post.')
+       const cover=await new Promise((resolve,reject)=>{
+         const reader=new FileReader()
+         reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=reject;reader.readAsDataURL(item.image)
+       })
+       await community('','POST',{...meta,cover},owner,signal)
+     }else await community('','POST',form,null,signal)
+     item.published=true;item.created=Date.now()
    }
    let stored=true
    try{await clips('save',item)}catch{stored=false}
@@ -4802,13 +5143,13 @@ function make(t,options={}){
    if((tab==='profile'||tab==='library')&&browseFilter==='Drafts')showTab(tab,'Drafts')
  }
 }
-$('mode').onclick=()=>menu('Choose feed',['For You','Following','Saved','My videos'].map((m,i)=>[['wave','heart','save','clip'][i],m,()=>{
- const first=[get(ranked[0]?.id),all().find(t=>profile.following.includes(t.artist)),get(profile.saved.at(-1)),edits[0]][i]
- if(!first){toast(['Reset hidden tracks in preferences','Follow an artist to start this feed','Save a sound to start this feed','Create a video to start this feed'][i]);return}
+$('mode').onclick=()=>menu('Choose feed',['For You','Following','Saved','My videos',...(vercel?['Community']:[])].map((m,i)=>[['wave','heart','save','clip','person'][i],m,()=>{
+ const first=[get(ranked[0]?.id),all().find(t=>profile.following.includes(t.artist)),get(profile.saved.at(-1)),myVideos()[0],communityPosts()[0]][i]
+ if(!first){toast(['Reset hidden tracks in preferences','Follow an artist to start this feed','Save a sound to start this feed','Create a video to start this feed','No community videos yet. Tap Post after exporting to share the first one.'][i]);return}
  mode=m;setSong(first,true)
 },m===mode]))
 $('projects').onclick=()=>showTab('library','Drafts')
-$('comments').onclick=()=>discussion(song,modal,$,profile,toggle,share)
+$('comments').onclick=()=>{cleanup=discussion(song,modal,$,profile,toggle,share,account.user)}
 $('community').onclick=()=>showTab('discover','Creator Communities')
 $('followingTab').onclick=()=>{
  const following=mode!=='Following'
@@ -4823,6 +5164,7 @@ $('more').onclick=()=>more(song);$('share').onclick=share
 $('autoplay').onclick=()=>{profile.autoplay=!profile.autoplay;save();sync()}
 $('search').onclick=search;$('brand').onclick=()=>showTab('feed')
 accountUI(account,modal,preferences)
+if(openAccount)$('profile').click()
 $('miniCreate').onclick=$('create').onclick=()=>make(song)
 $('use').onclick=()=>make(song,{selected:true})
 function volume(){

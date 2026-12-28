@@ -1,0 +1,8 @@
+{
+  "name": "trilleww",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "@vercel/blob": "3.0.1"
+  }
+}
