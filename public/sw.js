@@ -1,8 +1,8 @@
 // The static build bundles the feed, editor, styles and artwork into index.html.
 const cacheName='trilleww-shell-d9b5dae1fd58eea1'
-const shell=['/','/manifest.json','/icons/apple-touch-icon.png','/icons/icon-192.png','/icons/icon-512.png']
+const shell=['/manifest.json','/icons/apple-touch-icon.png','/icons/icon-192.png','/icons/icon-512.png']
 self.addEventListener('install',event=>{
- event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(shell)))
+ event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(shell)).then(()=>self.skipWaiting()))
 })
 self.addEventListener('activate',event=>{
  event.waitUntil((async()=>{
@@ -21,10 +21,9 @@ self.addEventListener('fetch',event=>{
    const cache=await caches.open(cacheName)
    if(navigation){
      try{
-       const response=await fetch(req)
-       if(response.ok)return response
+       return await fetch(req,{cache:'no-store'})
      }catch{}
-     return await cache.match('/')||Response.error()
+     return new Response('Connect to the internet to open the TRILLEWW private beta.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}})
    }
    return await cache.match(url.pathname)||fetch(req)
  })())
