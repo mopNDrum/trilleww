@@ -546,8 +546,8 @@ dialog.discussion{margin:0 0 0 auto;height:100dvh;max-height:100dvh;max-width:10
 
 
 #toggleWatermark{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:46px;margin-bottom:12px;padding:0 14px;border-radius:14px;border:1px solid #38383e;background:#222226;color:#ff7896;font-size:14px;font-weight:650}
-#toggleWatermark::before{content:'trilleww';font:italic 900 23px Arial,sans-serif;transform:skewX(-9deg);color:white;-webkit-text-stroke:2.4px #ff375f;paint-order:stroke fill}
-#toggleWatermark[data-marked=false]::before{filter:grayscale(1);opacity:.55}
+#toggleWatermark canvas{display:block;width:74px;height:auto}
+#toggleWatermark[data-marked=false] canvas{opacity:.45}
 
 /* Local profile and saved edits */
 #miniProfile{display:inline-flex}
@@ -846,7 +846,12 @@ dialog.discussion[open]{display:flex;flex-direction:column;overflow:hidden;paddi
 #launch{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:#09090b;color:white;transition:opacity .15s}
 #launch strong{font:italic 950 44px/1 Arial,sans-serif;letter-spacing:-3px}
 #launch span{color:#ff375f}
-#launch.ready{opacity:0;pointer-events:none}</style>
+#launch.ready{opacity:0;pointer-events:none}
+#emptyFeed{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px;background:#0b0b10}
+.publicCreator #creatorHeader .profileGear{left:14px;right:auto}
+.publicCreator>h2{text-align:center;font-size:15px;margin:16px 0 0;padding:12px 0;border-bottom:2px solid var(--pink)}
+.profileLinks .primary{min-height:34px;padding:7px 15px;font-size:13px}
+#publicFollow[aria-pressed=true]{background:#27272e}</style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 40%27%3E%3Crect width=%2740%27 height=%2740%27 rx=%279%27 fill=%27%230a0b0d%27/%3E%3Cpath transform=%27translate(6 0) skewX(-15)%27 fill=%27%23c4fa17%27 d=%27M12 12V5l10-2v9h8v7h-8v8q0 3 4 3h3v7h-8q-9 0-9-8V19H5l-5-3 7-1-3-3Z%27/%3E%3C/svg%3E">
 </head>
 <body>
@@ -1486,7 +1491,7 @@ function accountUI(info,modal,preferences){
    if(!user){login();return}
    const logout=info.hosted?'<a class="outline fill" target="_top" href="/signout-with-chatgpt?return_to=%2F">Sign out</a>':'<button id="logout" class="outline fill">Sign out</button>'
    modal('Your account',`<div class="accountName">${badge}<strong>${escapeText(user.name)}</strong></div>
-    <p class="sub">${user.creator?'Creator account · Videos and drafts are saved on this device.':offline?'Browser profile on this device':info.hosted?'ChatGPT profile':'Local server account'}</p>
+    <p class="sub">${user.creator?'Creator account · Videos and drafts are saved on this device.':offline?'Tester account · Saved on this device':info.hosted?'ChatGPT profile':'Tester account'}</p>
     <button id="editTaste" class="entry">${icon('tune')}Your taste</button>${logout}<p class="danger" id="failOut" role="alert"></p>`,'auth')
    $('editTaste').onclick=preferences
    if($('logout'))$('logout').onclick=async e=>{
@@ -1513,17 +1518,20 @@ registry.profile=(()=>{
 const {icon,escapeText}=registry.icons;
 const {localData}=registry.store;
 
+function profileHandle(user,info=localData('creator')){
+ return !user?'Tester':user.creator?user.name:info?.handle||user.name
+}
 function creatorHeader(el,user,profile,modal,close,preferences,showTab){
  let info={}
  try{info=localData('creator')||{}}catch{}
- const handle=user?.creator?user.name:info.handle||user?.name||'creator'
+ const handle=profileHandle(user,info)
  const bio=info.bio||''
  const photo=info.photo||''
  const avatar=photo=>photo?'<img src="'+escapeText(photo)+'" alt="">':escapeText(handle.slice(0,2).toUpperCase())
  el.innerHTML=`
    <div class="coverArt">${info.cover?'<img src="'+escapeText(info.cover)+'" alt="">':''}</div><button class="profileGear" aria-label="Your taste" title="Your taste">${icon('gear',21)}</button>
    <div class="profileAvatar">${avatar(photo)}</div>
-   <h1>${escapeText(info.display||handle)}</h1><div class="handle">@${escapeText(handle)}</div>
+   <h1>${escapeText((user&&info.display)||handle)}</h1><div class="handle">@${escapeText(handle)}</div>
    <p class="profileBio">${escapeText(bio||'Making music videos on trilleww.')}</p>
    <div class="profileCounts">
      <span><b>${Number(user?.followerCount)||0}</b>Followers</span>
@@ -1532,6 +1540,12 @@ function creatorHeader(el,user,profile,modal,close,preferences,showTab){
    </div>
    <div class="profileLinks"><button class="outline editCreator">Edit profile</button><button class="outline" data-library="Saved">Saved</button><button class="outline" data-library="History">Library</button></div>`
  el.querySelector('.profileGear').onclick=preferences
+ if(!user){
+   const login=document.createElement('button')
+   login.className='primary';login.textContent='Sign in or create account'
+   login.onclick=()=>document.getElementById('profile').click()
+   el.querySelector('.profileLinks').prepend(login)
+ }
  el.querySelectorAll('[data-library]').forEach(b=>b.onclick=()=>showTab('library',b.dataset.library))
  el.querySelector('.editCreator').onclick=()=>{
    modal('Edit profile',`<form id="creatorForm">
@@ -1542,12 +1556,13 @@ function creatorHeader(el,user,profile,modal,close,preferences,showTab){
      <label class="field">Display name<input name="display" maxlength="32" value="${escapeText(info.display||'')}"></label>
      <label class="field">Username<input name="handle" required maxlength="30" autocapitalize="none" value="${escapeText(handle)}"></label>
      <label class="field">Bio<textarea name="bio" maxlength="150" rows="3" placeholder="Tell us about yourself">${escapeText(bio)}</textarea></label>
-     <p class="sub">Changes stay on this device and won’t change your sign-in.</p>
+     <p class="sub">${user?'Changes stay on this device and won’t change your sign-in.':'Sign in or create an account to change your name.'}</p>
      <p role="alert" class="danger"></p><button class="primary fill">Save profile</button>
    </form>`)
    const form=document.getElementById('creatorForm'),picker=form.querySelector('[type=file]')
    const error=form.querySelector('[role=alert]'),submit=form.querySelector('.primary')
-   if(user?.creator)form.elements.handle.readOnly=true
+   if(!user||user.creator)form.elements.handle.readOnly=true
+   if(!user){form.elements.display.readOnly=true;form.elements.display.value=handle}
    let nextPhoto=photo,nextCover=info.cover||''
    const cover=form.querySelector('#coverFile'),pick=form.querySelector('#coverPick')
    pick.onclick=()=>cover.click()
@@ -1585,7 +1600,7 @@ function creatorHeader(el,user,profile,modal,close,preferences,showTab){
  }
 }
 
-return {creatorHeader}
+return {profileHandle,creatorHeader}
 })();
 registry.newage=(()=>{
 // Two through-arranged 16-bar sketches. Offsets are in sixteenth notes.
@@ -2918,31 +2933,44 @@ function bindDownload(main,direct,blob,url,extension,hint){
 }
 
 
+// Cut the lettering out of the badge on a separate surface, never out of the video.
+let trillBadge
+function getTrillBadge(){
+ if(!trillBadge){
+   const badge=document.createElement('canvas')
+   badge.width=600;badge.height=336
+   const g=badge.getContext('2d')
+   g.scale(6,6);g.translate(4,28)
+   const letters=new Path2D(
+     'M0-9H17V-5H11V9H6V-5H0Z '+
+     'M21-9H30C38-9 39 0 33 3L38 9H32L28 3H26V9H21Z M26-5V-1H30Q34-3 30-5Z '+
+     'M43-9H48V9H43Z M55-9H60V5H70V9H55Z M76-9H81V5H91V9H76Z')
+   g.fillStyle=g.strokeStyle='#fff'
+   g.beginPath();g.arc(45.5,0,18,0,Math.PI*2);g.fill()
+   g.globalCompositeOperation='destination-out'
+   g.lineWidth=2.4
+   g.stroke(new Path2D('M48-23L23 20M69-20L43 24'))
+   g.lineJoin='round';g.lineWidth=3
+   g.stroke(letters);g.fill(letters)
+   g.globalCompositeOperation='source-over'
+   g.fill(letters,'evenodd')
+   g.lineWidth=1
+   g.stroke(new Path2D('M46-24L39-12M52 12L45 24'))
+   trillBadge=badge
+ }
+ return trillBadge
+}
 function drawWatermark(ctx){
  const {width,height}=ctx.canvas
- const word='trilleww',size=Math.min(width,height)*.225
+ const size=Math.min(width,height)*.25
  ctx.save()
- ctx.font='italic 900 84px Arial, sans-serif'
- ctx.textAlign='left'
- ctx.textBaseline='alphabetic'
- const scale=size/(ctx.measureText(word).width+18)
- ctx.translate(width*.956-size,height*.048+scale*65)
- ctx.scale(scale,scale)
- ctx.transform(1,0,-.16,1,0,0)
- ctx.lineJoin='round'
- ctx.lineWidth=8
- ctx.strokeStyle='#ff375f'
- ctx.shadowColor='rgba(0,0,0,.32)'
- ctx.shadowBlur=size*.026
- ctx.shadowOffsetY=size*.014
- ctx.strokeText(word,0,0)
- ctx.shadowColor='transparent'
- ctx.fillStyle='#fff'
- ctx.fillText(word,0,0)
+ ctx.shadowColor='rgba(0,0,0,.42)'
+ ctx.shadowBlur=size*.012;ctx.shadowOffsetY=size*.006
+ ctx.drawImage(getTrillBadge(),width*.021,height*.703-size*.28,size,size*.56)
  ctx.restore()
 }
 
-return {startExport,mobileDevice,shareableVideo,prepareSave,bindDownload,drawWatermark}
+return {startExport,mobileDevice,shareableVideo,prepareSave,bindDownload,getTrillBadge,drawWatermark}
 })();
 registry.community=(()=>{
 const {localData}=registry.store;
@@ -2950,6 +2978,7 @@ const {escapeText,icon}=registry.icons;
 const {tracks,trending}=registry.catalog;
 const {startExport}=registry.export;
 const {mixer}=registry.sound;
+const {profileHandle}=registry.profile;
 
 // Reserve headroom for audio, MP4 overhead and variable bitrate peaks.
 const feedLimit=40*1024*1024
@@ -3045,8 +3074,8 @@ function discussion(song,modal,$,profile,toggle,share,user){
    stage.animate([{transform:'translateY('+dy+'px) scale('+scale+')'},{transform:'none'}],{duration:220,easing:'ease-out'})
  }
  const key='comments.'+song.id,info=localData('creator')
- const name=escapeText(user?.name||info.handle||'You')
- const face='<span class="commentFace">'+(info.photo?'<img src="'+escapeText(info.photo)+'" alt="">':escapeText((user?.name||info.handle||'Y')[0].toUpperCase()))+'</span>'
+ const handle=profileHandle(user,info),name=escapeText(handle)
+ const face='<span class="commentFace">'+(info.photo?'<img src="'+escapeText(info.photo)+'" alt="">':escapeText(handle[0].toUpperCase()))+'</span>'
  modal('Comments',`
  <div class="threadTools"><span>${escapeText(song.title)}</span><button id="sortThread">Newest ↓</button></div>
  <div id="thread"></div>
@@ -3066,7 +3095,7 @@ function discussion(song,modal,$,profile,toggle,share,user){
  const expanded=new Set()
  function compose(){
    $('replyTo').hidden=parent===null
-   $('replyTo').textContent='Replying to '+(user?.name||info.handle||'You')+'  ×'
+   $('replyTo').textContent='Replying to '+handle+'  ×'
    $('postReply').disabled=busy||(!input.value.trim()&&photo.hidden)
  }
  function saveMessages(list){
@@ -3727,7 +3756,7 @@ const {icon}=registry.icons;
 const {scene,crop,flash,filterFrame,ornament,loadFace}=registry.visuals;
 
 const {isVideo,soundtrackFile}=registry.imports;
-const {startExport,prepareSave,drawWatermark,mobileDevice}=registry.export;
+const {startExport,prepareSave,drawWatermark,getTrillBadge,mobileDevice}=registry.export;
 const {workflow}=registry.workflow;
 const {postCover}=registry.community;
 const {clips,saveProject}=registry.store;
@@ -3833,7 +3862,8 @@ function studio(root,initial,onSave,options={}){
  let track=initial,buffer,transport,bus,disposed=false,loading=false,fx='Clean',videos=[],handle,previousKey='',lastFrame=0
  let anchor=createAnchor(),tracker,landmarks,lastDetection=0,lastFound=0,trackingFailed=false,manual=null
  const variants=new Map()
- let marked=true,liveCopy,downloadAfterRender=false
+ // Plain library downloads are not creator exports. Drafts restore their own preference.
+ let marked=!options.exportNow,liveCopy,downloadAfterRender=false
  let recorder,recording=false,cancelled=false,finishing=false,finalItem,shot,outputURL
  const status=text=>{$('status').textContent=text;if(root.dataset.step==='music')flow?.ui.tell(text);if(root.dataset.step==='choose')$('sourceStatus').textContent=text}
  const n=(k,lo,hi)=>Math.max(lo,Math.min(hi,Number($(k).value)||0))
@@ -4375,6 +4405,7 @@ function studio(root,initial,onSave,options={}){
    $('finish').hidden=false;$('render').hidden=true;$('controls').hidden=true
    $('toggleWatermark').dataset.marked=String(marked)
    $('toggleWatermark').textContent=marked?'Remove watermark':'Add watermark'
+   $('toggleWatermark').prepend(getTrillBadge())
    status(info)
    if(downloadAfterRender){
      downloadAfterRender=false
@@ -4666,7 +4697,7 @@ const {scene,vertical}=registry.visuals;
 const {chart,discussion,webCopy,postCover}=registry.community;
 const {isVideo}=registry.imports;
 const {studio}=registry.studio;
-const {creatorHeader}=registry.profile;
+const {creatorHeader,profileHandle}=registry.profile;
 const {bindDownload}=registry.export;
 
 const $=s=>document.getElementById(s),dialog=$('dialog'),stage=$('stage')
@@ -4713,6 +4744,27 @@ const vercel=!!globalThis.TRILLEWW_VERCEL
 let shared=[],loadingFeed=false,firstFeed=true
 const myVideos=()=>[...edits,...shared.filter(t=>t.mine)]
 const communityPosts=()=>[...edits.filter(t=>t.published),...shared].filter(t=>!profile.hidden.includes(t.id)).sort((a,b)=>(b.created||0)-(a.created||0))
+const followKey=t=>t.profileId&&!t.profileId.startsWith('creator-')?'profile:'+t.profileId:t.artist
+const follows=t=>profile.following.includes(followKey(t))
+function feedPosts(filter=mode){
+ const posts=communityPosts()
+ if(filter==='Following')return posts.filter(follows)
+ if(filter==='Saved')return posts.filter(t=>profile.saved.includes(t.id))
+ if(filter==='My videos')return posts.filter(t=>t.local||t.mine)
+ return posts
+}
+const emptyFeed=document.createElement('div')
+emptyFeed.id='emptyFeed'
+emptyFeed.innerHTML='<h2>No posts yet</h2><button class="primary">Make a video</button><button class="outline">Refresh feed</button>'
+emptyFeed.children[1].onclick=createVideo
+emptyFeed.children[2].onclick=()=>{mode='For You';refreshFeed()}
+stage.append(emptyFeed)
+emptyFeed.hidden=!hosted
+if(hosted){slide.hidden=true;$('popular').hidden=true}
+function showEmptyFeed(){
+ pause();started=false;slide.hidden=true;emptyFeed.hidden=false
+ revealFeed()
+}
 const all=()=>[...edits,...shared,...tracks]
 const pendingLikes=new Set()
 async function community(path='',method='GET',body,owner,signal){
@@ -4743,6 +4795,8 @@ async function refreshFeed(){
      const url=(vercel?'/api/community?route=':'/api/community/')+p.id+'/'
      const own=edits.find(t=>t.id===p.id)
      const t=own||shared.find(v=>v.id===p.id)||{...p,remote:true,url:url+'video',avatar:url+'cover',cover:url+'cover',mood:'Community',urlType:p.mime.includes('mp4')?'mp4':'webm'}
+     t.profileId=p.profileId
+     if(!own&&p.artist==='Creator'&&p.profileId?.startsWith('legacy-'))t.artist='Tester'
      if(!pendingLikes.has(t.id)){
        t.likes=p.likes
        if(Boolean(p.liked)!==profile.likes.includes(t.id)){
@@ -4756,14 +4810,16 @@ async function refreshFeed(){
    const changed=shared.map(t=>t.id).join()!==next.map(t=>t.id).join()
    shared=next
    const target=new URLSearchParams(location.search).get('track')
-   if(firstFeed&&!started&&tab==='feed'&&!dialog.open){
-     const first=target?get(target):rows.map(p=>get(p.id)).find(t=>t&&!profile.hidden.includes(t.id))
-     if(first)setSong(first,true,false)
-   }else if(song.remote&&!get(song.id))setSong(shared[0]||tracks[0],false,false)
+   if(firstFeed||!emptyFeed.hidden||!communityPosts().some(p=>p.id===song.id)){
+     const posts=feedPosts()
+     const first=(firstFeed&&posts.find(t=>t.id===target))||posts[0]||communityPosts()[0]
+     if(first)setSong(first,tab==='feed'&&!dialog.open,false)
+     else showEmptyFeed()
+   }
    firstFeed=false;rank();sync()
    if(changed&&!dialog.open&&!$('catalog')?.classList.contains('selecting')&&
       ((tab==='profile'&&browseFilter==='Posted Videos')||(tab==='discover'&&browseFilter==='Creator Communities')))showTab(tab,browseFilter)
- }catch{if(firstFeed)toast('Community offline. Showing your local feed.')}
+ }catch{if(firstFeed){showEmptyFeed();toast('Community unavailable. Refresh to retry.')}}
  finally{loadingFeed=false;startFeed()}
 }
 async function likePost(item){
@@ -4832,14 +4888,8 @@ function setQueue(list){
    if(current>=0)candidates=[...candidates.slice(current+1),...candidates.slice(0,current+1)]
  }
  
- if(mode==='For You'&&shared.length){
-   const regular=candidates.filter(t=>!t.remote&&t.id!==song?.id)
-   const posts=shared.filter(t=>!profile.hidden.includes(t.id)&&t.id!==song?.id)
-   posts.sort((a,b)=>Number(recent.includes(a.id))-Number(recent.includes(b.id)))
-   posts.forEach((t,i)=>regular.splice(2*i+(song?.remote?1:0),0,t))
-   candidates=regular
- }
- queue=candidates.filter(t=>t.id!==song?.id)
+ if(hosted)candidates=feedPosts()
+ queue=hosted?candidates.slice(candidates.findIndex(t=>t.id===song?.id)+1):candidates.filter(t=>t.id!==song?.id)
  if(mode!=='For You'&&!queue.length&&!candidates.some(t=>t.id===song?.id)){mode='For You';return setQueue(list)}
  $('mode').querySelector('span').textContent=mode
  scheduleNext()
@@ -4992,7 +5042,7 @@ async function openProfilePlayer(items,index,draft=false){
    $('ownNext').onclick=()=>openProfilePlayer(items,(index+1)%items.length,draft)
  }
  const head=dialog.querySelector('.modalHead')
- head.insertBefore(actions(head,item,draft),$('close'))
+ if(draft||item.local||item.mine)head.insertBefore(actions(head,item,draft),$('close'))
  function playFile(video,url){
    video.src=url;video.play().catch(()=>{})
    cleanup=()=>{video.pause();video.removeAttribute('src');video.load();if(draft)URL.revokeObjectURL(url)}
@@ -5045,7 +5095,12 @@ async function deletePosted(t){
  profile.events=profile.events.filter(e=>e.id!==t.id)
  for(const key of ['likes','saved','hidden'])profile[key]=profile[key].filter(id=>id!==t.id)
  save()
- if(song.id===t.id){started=false;setSong(edits[0]||tracks[0],false,false)}
+ if(song.id===t.id){
+   started=false
+   const next=hosted?communityPosts()[0]:edits[0]||tracks[0]
+   if(next)setSong(next,false,false)
+   else{showEmptyFeed();rank()}
+ }
  else rank()
  if(t.local)revokeClip(t)
 }
@@ -5059,11 +5114,11 @@ function sync(){
    const on=profile[key].includes(song.id)
    $(el).classList.toggle('on',on);$(el).setAttribute('aria-pressed',on)
  }
- const on=profile.following.includes(song.artist)
+ const on=follows(song)
  const avatar=$('feedAvatar')
  avatar.querySelector('img').src=song.avatar||song.cover
  avatar.querySelector('span').hidden=on||song.local||song.mine||song.artist==='You'
- avatar.ariaLabel=avatar.querySelector('span').hidden?'View '+song.artist:'Follow '+song.artist
+ avatar.ariaLabel='View '+song.artist
  $('follow').innerHTML=on?icon('check',15)+'Following':icon('plus',15)+'Follow'
  $('follow').hidden=song.artist==='You';$('use').hidden=false
  $('community').classList.toggle('exclusive',!!exclusive(song))
@@ -5102,6 +5157,7 @@ function drawBar(){
 }
 function setSong(t,autostart=false,history=true){
  if(!t)return
+ if(hosted&&(t.published||t.remote)){slide.hidden=false;emptyFeed.hidden=true}
  if(swipe)resetSwipe()
  if(history)forward=[]
  if(song){
@@ -5181,6 +5237,7 @@ function startFeed(){
  if(!started)play()
 }
 async function play(){
+ if(hosted&&!emptyFeed.hidden)return
  const version=++playVersion
  started=true;initialPlayback=false
  if(song.url){
@@ -5228,6 +5285,10 @@ function togglePlay(){
  if(playing())pause();else play()
 }
 function neighbor(back){
+ if(hosted){
+   const posts=feedPosts(),i=posts.findIndex(t=>t.id===song.id)
+   return i<0?undefined:posts[i+(back?-1:1)]
+ }
  if(back)return get(recent.at(-1))||queue.at(-1)
  const next=get(forward.at(-1))
  if(next&&queue.includes(next))return next
@@ -5238,6 +5299,7 @@ function neighbor(back){
  return queue[0]
 }
 function advance(back=false,t=neighbor(back)){
+ if(hosted&&!t&&playing())return
  if(t){
    if(back){recent.pop();forward.push(song.id)}
    else{recent.push(song.id);if(forward.at(-1)===t.id)forward.pop();else forward=[]}
@@ -5267,6 +5329,11 @@ function frame(ms){
  requestAnimationFrame(frame)
 }
 function choose(t){
+ if(!t)return
+ if(hosted&&!t.published&&!t.remote){
+   if(t.local)return openProfilePlayer([t],0)
+   return make(t,{selected:true})
+ }
  close();showTab('feed');mode='For You';setSong(t,true)
 }
 function tabList(el,labels,selected,fn){
@@ -5275,7 +5342,7 @@ function tabList(el,labels,selected,fn){
 }
 function inbox(){
  const list=[...communityPosts(),...trending.map(get)].filter(t=>t&&!profile.hidden.includes(t.id))
- const creators=list.filter((t,i)=>list.findIndex(x=>x.artist===t.artist)===i)
+ const creators=list.filter((t,i)=>list.findIndex(x=>followKey(x)===followKey(t))===i)
  const root=$('browse')
  const image=t=>'<img alt="" src="'+esc(t.avatar||t.cover)+'">'
  root.innerHTML=`<section class="inboxPage">
@@ -5314,6 +5381,8 @@ function showTab(name,filter){
    return
  }
  pause()
+ $('browse').classList.remove('publicCreator')
+ if(name==='creator')return publicProfile(filter)
  const mine=name==='profile',lib=name==='library'
  const filters=mine?['Posted Videos','Drafts']:lib?['Liked','Saved','Following','My videos','Drafts','History']:['Trending','Creator Communities','Exclusive Previews','All','New Age',...new Set(tracks.map(t=>t.genre).filter(g=>g!=='New Age'))]
  filter=filter||filters[0]
@@ -5338,7 +5407,7 @@ function showTab(name,filter){
    return
  }
  const rows=mine?myVideos():lib?({
-   Liked:profile.likes.map(get).reverse(),Saved:profile.saved.map(get).reverse(),Following:all().filter(t=>profile.following.includes(t.artist)),
+   Liked:profile.likes.map(get).reverse(),Saved:profile.saved.map(get).reverse(),Following:all().filter(follows),
    'My videos':myVideos(),History:[...new Set(profile.events.slice().reverse().map(e=>e.id))].map(get)
  })[filter]:[...shared,...edits,...trending.map(get)].filter(t=>filter==='All'||t.genre===filter||(filter==='Exclusive Previews'&&exclusive(t))||(filter==='Creator Communities'&&(t.remote||t.published||profile.following.includes(t.artist)||exclusive(t))))
  const items=rows.filter(Boolean)
@@ -5394,7 +5463,11 @@ function more(t){
    ])])
  }else{
    rows.push(['sound','Use this sound',()=>make(t,{selected:true})],['hide',hidden?'Allow recommendations':'Not interested',()=>{
-     toggle('hidden',t.id);if(t.id===song.id&&!hidden&&queue.length)advance()
+     toggle('hidden',t.id)
+     if(t.id===song.id&&!hidden){
+       if(queue.length)advance(false,queue[0])
+       else if(hosted)showEmptyFeed()
+     }
    }],['tune','Tune recommendations',preferences])
  }
  if(phoneFeed.matches&&tab==='feed'){
@@ -5403,9 +5476,39 @@ function more(t){
  }
  menu(t.title,rows,ranked.find(v=>v.id===t.id)?.reason||t.artist)
 }
+function publicProfile(person){
+ const items=communityPosts().filter(t=>followKey(t)===followKey(person))
+ const root=$('browse')
+ root.className='creatorPage publicCreator'
+ root.innerHTML=`<section id="creatorHeader" aria-label="Profile">
+   <div class="coverArt"><img src="${esc(person.cover)}" alt=""></div>
+   <button class="profileGear" aria-label="Back to feed">${icon('back',22)}</button>
+   <div class="profileAvatar"><img src="${esc(person.avatar||person.cover)}" alt=""></div>
+   <h1>${esc(person.artist)}</h1><div class="handle">@${esc(person.artist)}</div>
+   <div class="profileCounts"><span><b>${items.length}</b>Videos</span><span><b>${items.reduce((n,p)=>n+Number(p.likes||0),0)}</b>Likes</span></div>
+   <div class="profileLinks"><button class="primary" id="publicFollow"></button></div>
+ </section>
+ <h2>Posted Videos</h2><div class="cards" id="catalog"></div>`
+ root.querySelector('.profileGear').onclick=()=>showTab('feed')
+ const follow=$('publicFollow')
+ function update(){
+   follow.ariaPressed=String(follows(person))
+   follow.textContent=follows(person)?'Following':'Follow'
+ }
+ follow.onclick=()=>{toggle('following',followKey(person));update()}
+ update()
+ for(const [index,t] of items.entries()){
+   const card=document.createElement('article')
+   card.className='videoCard'
+   card.innerHTML=cards([t],true)
+   card.firstElementChild.onclick=()=>openProfilePlayer(items,index)
+   $('catalog').append(card)
+ }
+}
 function artist(){
  const name=song.artist
  if(song.local||song.mine||song.artist==='You'&&!song.remote){showTab('profile');return}
+ if(song.remote)return showTab('creator',song)
  modal(name,`<div class="line"><img class="portrait" src="${song.avatar}" alt=""><span>${esc(song.genre)} · ${esc(song.region||'Independent')}</span><button class="outline" id="fArtist">${profile.following.includes(name)?'Following':'Follow'}</button></div><p class="sub">Sounds by ${esc(name)}</p>`+all().filter(t=>t.artist===name).map(t=>`<button class="entry" data-play="${t.id}"><img src="${t.id===14?t.tile:t.cover}" alt="">${meta(t)}</button>`).join(''))
  $('fArtist').onclick=()=>{toggle('following',name);close()}
 }
@@ -5435,7 +5538,7 @@ async function share(){
    else{await navigator.clipboard.writeText(link);toast(local?'Track name copied':'Private track link copied')}
  }catch(e){if(e.name!=='AbortError'){modal('Share this sound','<input id="shareText" readonly>');$('shareText').value=link;$('shareText').select()}}
 }
-const creatorLabel=()=>account.user?.creator?account.user.name:localData('creator')?.handle||account.user?.name||'Creator'
+const creatorLabel=()=>profileHandle(account.user)
 function createVideo(){
  make(song,{cameraFirst:true,quickPost:hosted?uploadVideo:null,openDrafts:()=>{close();showTab('profile','Drafts')}})
 }
@@ -5453,7 +5556,7 @@ function uploadVideo(selected,resume,studioSignal){
    <div class="uploadBody">
      <input name="caption" aria-label="Caption" maxlength="55" placeholder="Add a caption…" autocomplete="off">
      <details><summary><span id="uploadName">@${esc(creatorLabel())}</span>${icon('tune',17)}</summary>
-       <label>Post as<input name="artist" required maxlength="40" value="${esc(creatorLabel())}" ${account.user?.creator?'readonly':''}></label>
+       <label>Post as<input name="artist" required maxlength="40" value="${esc(creatorLabel())}" ${!account.user||account.user.creator?'readonly':''}></label>
        <label>BPM for Use sound<input type="number" name="tempo" min="40" max="240" value="120" required></label>
      </details>
      <p role="status"></p>
@@ -5586,7 +5689,7 @@ function make(t,options={}){
  modal('Create video','<div id="editor"></div>','studio')
  options.community=hosted
  options.creator=creatorLabel()
- options.lockCreator=!!account.user?.creator
+ options.lockCreator=!account.user||!!account.user.creator
  const owner=crypto.randomUUID()
  const dispose=studio($('editor'),input,(item,post,info,signal)=>saveVideo(item,post,info,signal,owner),options)
  cleanup=()=>{
@@ -5595,7 +5698,7 @@ function make(t,options={}){
  }
 }
 $('mode').onclick=()=>menu('Choose feed',['For You','Following','Saved','My videos',...(vercel?['Community']:[])].map((m,i)=>[['wave','heart','save','clip','person'][i],m,()=>{
- const first=[get(ranked[0]?.id),all().find(t=>profile.following.includes(t.artist)),get(profile.saved.at(-1)),myVideos()[0],communityPosts()[0]][i]
+ const first=hosted?feedPosts(m)[0]:[get(ranked[0]?.id),all().find(follows),get(profile.saved.at(-1)),myVideos()[0],communityPosts()[0]][i]
  if(!first){toast(['Reset hidden tracks in preferences','Follow an artist to start this feed','Save a sound to start this feed','Create a video to start this feed','No community videos yet. Tap Post after exporting to share the first one.'][i]);return}
  mode=m;setSong(first,true)
 },m===mode]))
@@ -5604,14 +5707,14 @@ $('comments').onclick=()=>{cleanup=discussion(song,modal,$,profile,toggle,share,
 $('community').onclick=()=>showTab('discover','Creator Communities')
 $('followingTab').onclick=()=>{
  const following=mode!=='Following'
- const first=following?all().find(t=>profile.following.includes(t.artist)):get(ranked[0]?.id)||song
+ const first=hosted?feedPosts(following?'Following':'For You')[0]:following?all().find(follows):get(ranked[0]?.id)||song
  if(!first)return toast('Follow an artist to start this feed')
  mode=following?'Following':'For You';setSong(first,true)
 }
-$('follow').onclick=()=>toggle('following',song.artist)
+$('follow').onclick=()=>toggle('following',followKey(song))
 $('feedAccount').onclick=()=>$('profile').click()
 $('feedSearch').onclick=search
-$('feedAvatar').onclick=()=>{if($('feedAvatar').querySelector('span').hidden)artist();else $('follow').click()}
+$('feedAvatar').onclick=e=>{if(e.target.closest('span'))$('follow').click();else artist()}
 $('artist').onclick=artist;$('play').onclick=togglePlay;$('next').onclick=()=>advance()
 $('like').onclick=()=>toggle('likes',song.id);$('save').onclick=()=>{toggle('saved',song.id);toast(profile.saved.includes(song.id)?'Saved to Library':'Removed from saved')}
 $('more').onclick=()=>more(song);$('share').onclick=share
@@ -5673,7 +5776,7 @@ function settle(from,to){
 }
 stage.addEventListener('touchstart',e=>{
  resetSwipe();dragged=false
- if(e.touches.length!==1||e.target.closest('input,.topline')||dialog.open)return
+ if(e.touches.length!==1||e.target.closest('input,.topline,#emptyFeed')||dialog.open)return
  const {clientX:x,clientY:y}=e.touches[0]
  swipe={x,y,time:performance.now(),distance:0,height:stage.clientHeight}
 },{passive:true})

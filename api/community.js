@@ -39,6 +39,7 @@ async function upload(req,res,user,owner){
    const old=posts.find(p=>p.id===id)
    if(old){check(old.path===path,409,'Duplicate post.');return}
    posts.unshift({id,path,title:clean(title,55),artist:user?.name||clean(artist,40),creator:user?.id,
+     profileId:user?.id||sign('profile:'+req.headers['x-trilleww-visitor']),
      genre:clean(genre,40)||'Community',bpm:Number(bpm),duration:Number(duration),mime,created:Date.now(),votes:[]})
    return true
  })
@@ -78,7 +79,8 @@ export default async function handler(req,res){
      const {posts}=await readFeed()
      const offset=Math.max(0,Number(req.query.before)||0)
      return res.json({posts:posts.slice(offset,offset+40).map(({path,creator,votes,...post},i)=>({
-       ...post,cursor:offset+i+1,likes:votes.length,liked:votes.includes(voter),mine:!!creator&&user?.id===creator
+       ...post,profileId:post.profileId||creator||'legacy-'+post.id,
+       cursor:offset+i+1,likes:votes.length,liked:votes.includes(voter),mine:!!creator&&user?.id===creator
      }))})
    }
    check(uuid(id),400,'Invalid post.')
