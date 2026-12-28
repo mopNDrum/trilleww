@@ -41,7 +41,7 @@ input{accent-color:var(--accent)}input[type=range]{cursor:pointer;min-width:0}
 #follow{font-size:.85rem;line-height:1;padding:.43rem .8rem;font-weight:600;border:1px solid #ffffff88;border-radius:2rem;gap:.2rem;background:#0002}
 #title{font-size:clamp(2.8rem,4.5vw,5rem);font-weight:750;letter-spacing:-.052em;margin:.7rem 0 1.06rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .soundrow{gap:1rem;color:#ebebeb;font-size:.88rem;font-weight:500}
-#use{background:#fafafa;color:#101014;min-height:2.5rem;padding:.52rem 1rem;border-radius:24px;font-weight:700;gap:.5rem}#use:hover{background:#ddd}#bpm{display:flex;align-items:center;gap:.42rem}#genre:before{content:"";display:inline-block;width:4px;height:4px;border-radius:100%;background:#b6b6b6;vertical-align:middle;margin-right:.77rem}#genre{margin-left:-.26rem}
+#use{background:#fafafa;color:#101014;min-height:2.5rem;padding:.52rem 1rem;border-radius:24px;font-weight:700;gap:.5rem}#use:hover{background:#ddd}
 #actions{position:absolute;display:flex;flex-direction:column;right:1.32rem;bottom:4.75rem;gap:.75rem}#actions button{width:2.87rem;height:2.87rem}#like.on svg,#save.on svg,.on svg.mark{fill:var(--accent);stroke:var(--accent)}
 .player{gap:1rem;position:absolute;bottom:1rem;left:3.1%;right:3.1%;font-size:.84rem;font-variant-numeric:tabular-nums}.player button{min-height:2.35rem;width:1.65rem}.player button:hover{color:var(--accent)}
 .wavebar{position:relative;flex:1;height:2.25rem;min-width:0}#wave,#seek{position:absolute;inset:0;width:100%;height:100%;margin:0}#seek{opacity:0}.wavebar:focus-within{outline:2px solid #d8fc68}
@@ -61,7 +61,7 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(8px)}body:has(dialog[open
 :root{--nav:calc(4rem + env(safe-area-inset-bottom));--head:3.8rem}
 main{padding:0 0 calc(var(--nav) + 1rem)}.shell{width:100%}.bar{height:var(--head);padding:0 1rem}header{border:none}#brand{font-size:1.24rem}#brand svg{width:33px}#profile,#create{display:none}#search{border:none;background:none;width:2rem}#search svg{width:23px;height:23px}
 nav{position:fixed;z-index:4;bottom:0;left:0;right:0;height:var(--nav);background:#0d0d11;padding:0 .6rem env(safe-area-inset-bottom);justify-content:space-around;gap:0}nav button{font-size:.77rem;gap:.24rem;flex-direction:column;width:18%;font-weight:500}nav i,#miniProfile,#miniCreate{display:inline-flex}nav button.active:after{display:none}#miniProfile img{width:1.43rem;height:1.43rem}#miniCreate{height:2.3rem;width:2.9rem;background:var(--accent);border-radius:.8rem;color:white}
-#stage{height:calc(100dvh - var(--head) - var(--nav));aspect-ratio:auto;min-height:25rem;border-radius:0}#screen{object-position:center}#description{left:1.1rem;bottom:4.2rem}#title{font-size:clamp(2rem,9vw,3.5rem);margin:.8rem 0}#artist{font-size:1rem}#artist img{width:2rem;height:2rem}.topline{left:1rem;right:1rem;top:1rem}#actions{right:.8rem;gap:.85rem;bottom:4rem}#actions button{width:2.63rem;height:2.63rem}.player{bottom:.7rem;gap:.62rem}#sound:hover #volume{width:0;margin:0}#sound:focus-within #volume{display:none}.soundrow{gap:.7rem;font-size:.82rem}#use{min-height:2.26rem;padding:.55rem .85rem}#bpm svg{display:none}
+#stage{height:calc(100dvh - var(--head) - var(--nav));aspect-ratio:auto;min-height:25rem;border-radius:0}#screen{object-position:center}#description{left:1.1rem;bottom:4.2rem}#title{font-size:clamp(2rem,9vw,3.5rem);margin:.8rem 0}#artist{font-size:1rem}#artist img{width:2rem;height:2rem}.topline{left:1rem;right:1rem;top:1rem}#actions{right:.8rem;gap:.85rem;bottom:4rem}#actions button{width:2.63rem;height:2.63rem}.player{bottom:.7rem;gap:.62rem}#sound:hover #volume{width:0;margin:0}#sound:focus-within #volume{display:none}.soundrow{gap:.7rem;font-size:.82rem}#use{min-height:2.26rem;padding:.55rem .85rem}
 aside,#popular,#browse{margin:1.5rem 1rem}h2{font-size:1.33rem}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}#shelf{grid-auto-columns:42%}.pager button{width:1.9rem;height:1.9rem}dialog{padding:1.1rem}.fields{gap:.6rem}.tabs{gap:.5rem}.tabs button{font-size:.89rem;padding:.6rem .85rem}#browse h1{font-size:2rem}
 }
 @media(max-height:530px) and (orientation:landscape){#stage{min-height:21rem}#actions{gap:.35rem;bottom:3.3rem}#actions button{width:2.2rem;height:2.2rem}#title{font-size:2.2rem}#description{bottom:3.3rem}.player{bottom:.3rem}.topline{top:.6rem}.bar{height:3.5rem}}
@@ -141,7 +141,7 @@ body{background:radial-gradient(ellipse 70% 60% at 40% 10%,#14244a31,transparent
 #stage.headline .shade{background:linear-gradient(0deg,#050608fa 0,#060608d9 10%,transparent 29%);box-shadow:none}
 .headline #description{display:flex;align-items:center;gap:1.25rem;bottom:4.35rem;left:3.4%}
 .headline .artist{gap:.7rem}
-.headline #artist,.headline #bpm,.headline #genre{text-shadow:0 1px 4px #000,0 0 12px #000}
+.headline #artist,.headline #genre{text-shadow:0 1px 4px #000,0 0 12px #000}
 .headline #artist img{border-color:#777b73}
 .headline #artist{font-weight:800;font-style:italic;letter-spacing:-.035em}
 .headline #follow{background:#0c0c0fd1}
@@ -808,7 +808,7 @@ dialog.videoUpload{width:min(460px,96vw);max-height:92dvh;overflow:auto}
  #stage .soundrow{gap:9px;font-size:12px;max-width:100%}
  #stage #use{background:#14141899;color:white;min-height:31px;padding:5px 10px;font-size:13px;border:1px solid #ffffff50;gap:5px;white-space:nowrap}
  #stage #genre{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
- #stage #bpm{flex:none}
+ 
  #home #stage #actions{right:6px;bottom:38px;gap:clamp(5px,1.35dvh,16px);align-items:center}
  #home #stage #actions button{background:none;border:none;backdrop-filter:none;width:46px;height:clamp(36px,5.8dvh,50px);filter:drop-shadow(0 1px 3px #0006);position:relative}
  #actions #feedAvatar{order:-1;margin-bottom:9px}
@@ -881,7 +881,7 @@ dialog.videoUpload{width:min(460px,96vw);max-height:92dvh;overflow:auto}
 <div id="description">
 <div class="artist"><button id="artist"></button><button id="follow"></button></div>
 <h1 id="title"></h1>
-<div class="soundrow"><button id="use"><i data-icon="sound" data-size="18"></i>Use sound</button><span id="bpm"></span><span id="genre"></span></div>
+<div class="soundrow"><button id="use"><i data-icon="sound" data-size="18"></i>Use sound</button><span id="genre"></span></div>
 </div>
 <div id="actions">
 <button class="feedOnly" id="feedAvatar" aria-label="View creator"><img alt=""><span>+</span></button>
@@ -5043,7 +5043,6 @@ function setSong(t,autostart=false,history=true){
  const rnd=randomizer(87+(Number(t.id)||0))
  peaks=Array.from({length:175},()=>.12+rnd()*.84)
  $('title').textContent=t.title;stage.classList.toggle('headline',t.id===14);$('genre').textContent=t.genre;$('length').textContent=fmt(t.duration)
- $('bpm').innerHTML=icon('wave',16)+esc(t.bpm)+' BPM'
  $('artist').innerHTML=`<img src="${t.avatar}" alt="">${esc(t.artist)}`
  img=new Image();img.onload=()=>paint(0);img.src=t.cover;stage.setAttribute('aria-label',t.title+' by '+t.artist)
  drawBar();rank();sync();playIcon()
