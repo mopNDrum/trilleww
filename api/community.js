@@ -108,6 +108,7 @@ export default async function handler(req,res){
      const offset=Math.max(0,Number(req.query.before)||0)
      return res.json({posts:posts.slice(offset,offset+40).map(({path,creator,votes,...post},i)=>({
        ...post,profileId:post.profileId||creator||'legacy-'+post.id,
+       artist:!creator&&(!post.profileId||post.profileId.startsWith('legacy-'))&&/^creator\s*\d*$/i.test(post.artist)?'Tester':post.artist,
        cursor:offset+i+1,likes:votes.length,liked:votes.includes(voter),mine:!!creator&&user?.id===creator
      }))})
    }
