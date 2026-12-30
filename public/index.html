@@ -1269,10 +1269,6 @@ registry.store=(()=>{
 // Only explicit posting shares a compressed copy.
 let scope=''
 function scopeStorage(id){scope=id?'.'+id:''}
-function startFollowing(user){
- const following=['Moptucked','UNPDrum'].filter(name=>name.toLowerCase()!==user.name.toLowerCase())
- localStorage.setItem('offgrid.preferences.'+user.id,JSON.stringify({following}))
-}
 function clips(mode='readonly',item,collection='clips'){
  return new Promise((resolve,reject)=>{
    const request=indexedDB.open('offgrid.'+collection+scope,1)
@@ -1295,8 +1291,18 @@ function localTrack(item){
 function revokeClip(item){
  for(const s of [item.cover,item.url,item.avatar])URL.revokeObjectURL(s)
 }
-function readProfile(){
- try{return JSON.parse(localStorage.getItem('offgrid.preferences'+scope)||'{}')||{}}catch{return {}}
+function readProfile(user){
+ try{
+   const profile=JSON.parse(localStorage.getItem('offgrid.preferences'+scope)||'{}')||{}
+   // Seed each signed-in profile once, including profiles created before signup defaults.
+   if(user?.id&&scope==='.'+user.id&&!profile.creatorFollowsApplied){
+     const defaults=['Moptucked','UNPDrum'].filter(name=>name.toLowerCase()!==user.name.toLowerCase())
+     profile.following=[...new Set([...(profile.following||[]),...defaults])]
+     profile.creatorFollowsApplied=true
+     storeProfile(profile)
+   }
+   return profile
+ }catch{return {}}
 }
 function storeProfile(p){try{localStorage.setItem('offgrid.preferences'+scope,JSON.stringify(p))}catch{}}
 
@@ -1320,12 +1326,11 @@ async function removeProject(p){
  localData('projects',localData('projects').filter(x=>x.key!==p.key))
 }
 
-return {scopeStorage,startFollowing,clips,localTrack,revokeClip,readProfile,storeProfile,localData,saveProject,removeProject}
+return {scopeStorage,clips,localTrack,revokeClip,readProfile,storeProfile,localData,saveProject,removeProject}
 })();
 registry.account=(()=>{
 const {tracks}=registry.catalog;
 const {icon,escapeText}=registry.icons;
-const {startFollowing}=registry.store;
 const offline=location.protocol==='file:'||globalThis.TRILLEWW_OFFLINE
 const beta=!!globalThis.TRILLEWW_COMMUNITY
 const reserved=name=>beta&&/^(moptucked|unpdrum)$/i.test(name)
@@ -1382,7 +1387,6 @@ async function unlock(username,password,signup){
    user={id:crypto.randomUUID(),name:username}
    const blob=await crypto.subtle.encrypt(params,keyMaterial,enc.encode(JSON.stringify(user)))
    if(localStorage.getItem(key))fail('Username already taken. Try signing in.')
-   startFollowing(user)
    localStorage.setItem(key,JSON.stringify({salt:[...salt],iv:[...iv],data:[...new Uint8Array(blob)]}))
  }else{
    if(!record)fail('Incorrect username or password.')
@@ -4833,7 +4837,7 @@ async function initialize(){
  $('profile').disabled=false
 const account=await identity()
 scopeStorage(account.user?.id)
-const profile=Object.assign({likes:[],following:[],saved:[],events:[],hidden:[],genres:[],age:'',region:'',autoplay:true},account.profile||readProfile())
+const profile=Object.assign({likes:[],following:[],saved:[],events:[],hidden:[],genres:[],age:'',region:'',autoplay:true},account.profile||readProfile(account.user))
 const save=()=>{storeProfile(profile);syncPreferences(account,profile,toast)}
 const esc=escapeText
 let edits=[],song,transport,img,peaks=[],tab='feed',mode='For You',queue=[],ranked=[],recent=[],started=false
