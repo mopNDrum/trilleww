@@ -20,9 +20,10 @@ export function session(req){
  if(name!==creatorName(name)||Number(expires)<=Date.now()||!same(sign('session:'+name+'.'+expires),sig))return null
  return {user:{name,id:'creator-'+name.toLowerCase(),creator:true},expires:Number(expires)}
 }
-export function cookie(name){
- const ttl=name?43200:0
- const payload=name+'.'+(Date.now()+ttl*1000)
+export const creatorLifetime=90*24*60*60
+export function cookie(name,now=Date.now()){
+ const ttl=name?creatorLifetime:0
+ const payload=name+'.'+(now+ttl*1000)
  const value=name?payload+'.'+sign('session:'+payload):''
  return '__Host-trilleww='+value+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age='+ttl
 }

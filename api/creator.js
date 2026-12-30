@@ -1,5 +1,5 @@
 import {randomBytes} from 'node:crypto'
-import {cookie,creatorName,session,verifyPassword,sameSite,sign} from '../server/creator.js'
+import {cookie,creatorLifetime,creatorName,session,verifyPassword,sameSite,sign} from '../server/creator.js'
 
 // A single private slot per account. Conditional replacement allows only one redemption.
 async function creatorLink(name,code,res){
@@ -32,7 +32,15 @@ async function creatorLink(name,code,res){
 
 export default async function handler(req,res){
  res.setHeader('Cache-Control','private, no-store')
- if(req.method==='GET')return res.json(session(req)||{user:null})
+ if(req.method==='GET'){
+   const current=session(req),now=Date.now()
+   // Upgrade valid older cookies and renew active sessions at most once a day.
+   if(current&&req.headers['x-creator']==='1'&&sameSite(req)&&current.expires-now<=(creatorLifetime-86400)*1000){
+     res.setHeader('Set-Cookie',cookie(current.user.name,now))
+     current.expires=now+creatorLifetime*1000
+   }
+   return res.json(current||{user:null})
+ }
  if(req.method!=='POST'||req.headers['x-creator']!=='1'||!sameSite(req))return res.status(403).json({error:'Please open TRILLEWW directly.'})
  const {username,password,logout,action,code}=req.body||{}
  const name=creatorName(username)

@@ -1331,7 +1331,12 @@ async function creatorRequest(data){
  if(!response.ok)throw Error(info.error||'Could not reach creator sign-in.')
  return info
 }
-const sessionKey='offgrid.auth.tab.v1'
+const legacySession='offgrid.auth.tab.v1'
+const sessionKey='trilleww.device.session.v2'
+function rememberDevice(user){
+ localStorage.setItem(sessionKey,user?JSON.stringify({name:user.name,id:user.id}):'null')
+ sessionStorage.removeItem(legacySession)
+}
 const accountKey=name=>'offgrid.account.v1.'+name.toLowerCase()
 const deviceOnly=offline&&!beta
 const creatorFileKey='trilleww.local-creators.v1'
@@ -1347,7 +1352,6 @@ const $=id=>document.getElementById(id)
 const enc=new TextEncoder()
 const fail=message=>{throw new Error(message)}
 const valid=/^[A-Za-z0-9_][A-Za-z0-9_.-]{2,29}$/
-const ttl=12*60*60*1000
 async function api(action='',data,method='POST'){
  const response=await fetch('/api/account'+action,data?{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(data),keepalive:true}:{cache:'no-store'})
  const result=await response.json()
@@ -1386,7 +1390,7 @@ async function unlock(username,password,signup){
    }catch{fail('Incorrect username or password.')}
    if(!stored&&!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(record))
  }
- sessionStorage.setItem(sessionKey,JSON.stringify({user,expires:Date.now()+ttl}))
+ rememberDevice(user)
 }
 async function openCreatorLink(){
  const match=/^#signin=(Moptucked|UNPDrum)\.([A-Za-z0-9_-]{43})$/.exec(location.hash)
@@ -1412,7 +1416,7 @@ async function openCreatorLink(){
      submit.textContent='Signing in…'
      try{
        await creatorRequest({action:'redeem',username,code})
-       sessionStorage.removeItem(sessionKey)
+       rememberDevice(null)
        dialog.close()
      }catch(error){
        dialog.querySelector('[role=alert]').textContent=error.message
@@ -1428,13 +1432,23 @@ async function identity(){
  try{
    if(beta){
      await openCreatorLink()
-     const creator=await creatorRequest().catch(()=>null)
+     let creator=await creatorRequest().catch(()=>null)
+     if(!creator&&navigator.onLine)creator=await creatorRequest().catch(()=>null)
      if(creator?.user)return creator
+     if(!creator&&!navigator.onLine)window.addEventListener('online',async()=>{
+       const current=await creatorRequest().catch(()=>null)
+       if(current?.user&&!document.querySelector('dialog[open]'))location.reload()
+     },{once:true})
    }
    if(!offline)return await api()
-   const info=JSON.parse(sessionStorage.getItem(sessionKey)||'null')
-   if(info?.expires>Date.now()&&info.user?.name&&!reserved(info.user.name)&&localStorage.getItem(accountKey(info.user.name)))return info
-   sessionStorage.removeItem(sessionKey)
+   const stored=localStorage.getItem(sessionKey)
+   const previous=stored===null?JSON.parse(sessionStorage.getItem(legacySession)||'null'):null
+   const user=previous?.expires>Date.now()?previous.user:JSON.parse(stored)
+   if(typeof user?.id==='string'&&!(beta&&user.id.startsWith('creator-'))&&typeof user.name==='string'&&valid.test(user.name)&&!reserved(user.name)&&localStorage.getItem(accountKey(user.name))){
+     if(previous)rememberDevice(user)
+     return {user:{name:user.name,id:user.id}}
+   }
+   sessionStorage.removeItem(legacySession)
  }catch{return {user:null,unavailable:true}}
  return {user:null}
 }
@@ -1517,7 +1531,7 @@ function accountUI(info,modal,preferences){
          if(signup)fail('That creator name is reserved. Choose Sign in.')
          await creatorRequest({username:name,password})
          if((await creatorRequest()).user?.name.toLowerCase()!==name.toLowerCase())fail('Allow cookies in this browser to sign in.')
-         sessionStorage.removeItem(sessionKey)
+         rememberDevice(null)
        }
        else if(offline)await unlock(name,password,signup)
        else{
@@ -1544,7 +1558,7 @@ function accountUI(info,modal,preferences){
      e.target.disabled=true
      try{
        if(user.creator)await creatorRequest({logout:true})
-       else if(offline)sessionStorage.removeItem(sessionKey)
+       else if(offline)rememberDevice(null)
        else{
          await pending;await api('/logout',{})
          try{localStorage.setItem('offgrid.accountChange',Date.now().toString())}catch{}
@@ -1554,7 +1568,19 @@ function accountUI(info,modal,preferences){
    }
  }
  button.onclick=panel
- if(info.expires)setTimeout(()=>location.reload(),Math.max(100,info.expires-Date.now()+500))
+ // Long creator sessions exceed the browser's maximum setTimeout delay.
+ if(user?.creator){
+   let checked=Date.now()
+   document.addEventListener('visibilitychange',async()=>{
+     if(document.hidden||Date.now()-checked<86400000)return
+     try{
+       const current=await creatorRequest()
+       checked=Date.now()
+       if(current.user?.id!==user.id)location.reload()
+     }catch{} // A connection failure is not a sign-out.
+   })
+ }else if(info.expires)setTimeout(()=>location.reload(),Math.max(100,info.expires-Date.now()+500))
+ if(offline)window.addEventListener('storage',e=>{if(e.key===sessionKey)location.reload()})
  if(!offline&&!info.hosted)window.addEventListener('storage',e=>{if(e.key==='offgrid.accountChange')location.reload()})
 }
 
