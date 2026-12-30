@@ -899,6 +899,89 @@ dialog.discussion[open]{display:flex;flex-direction:column;overflow:hidden;paddi
  #editor[data-step=make] #shuffleRow{margin:8px 0}
  #editor[data-step=make] .flowHead{height:44px}
  #editor[data-step=make] #takeChoices{margin-top:8px}
+}
+
+/* Public account and its isolated video stack */
+#browse.publicCreator{background:white;color:#111116;min-height:100dvh;max-width:740px;margin:0 auto;--pink:#fe2855}
+.publicCreator .creatorBar{position:sticky;top:0;background:white;display:flex;align-items:center;padding:max(env(safe-area-inset-top),6px) 8px 4px;z-index:4}
+.creatorBar button,.reelHead>button{width:42px;height:42px}
+.creatorBar img{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);width:32px;height:32px;border-radius:50%}
+.creatorBar .compactFollow{margin-left:auto;font-weight:650;font-size:13px;min-width:80px;width:auto;padding:0 15px;height:31px;background:var(--pink);color:white;border-radius:30px}
+.creatorBar .shareProfile{margin-left:5px}
+.creatorBar img,.compactFollow{visibility:hidden}
+.condensed .creatorBar img,.condensed .compactFollow{visibility:visible}
+#browse.publicCreator #creatorHeader{padding:8px 16px 0}
+#browse.publicCreator .profileAvatar{top:10px;right:16px;width:min(24vw,100px);border:1px solid #ddd;outline:0}
+#browse.publicCreator #creatorHeader h1{font-size:clamp(27px,8vw,34px);font-weight:800;line-height:1.08}
+.publicCreator .handle{color:#595960;font-size:13px}
+#browse.publicCreator .profileCounts{margin:10px 0 17px;width:min(70%,320px)}
+#browse.publicCreator .profileCounts span{color:#62626a;width:33.333%}
+#browse.publicCreator .profileCounts b{color:#101015;font-size:17px}
+.publicCreator .profileLinks{width:100%;margin:0;display:grid;grid-template-columns:1fr 1fr 42px}
+.publicCreator .profileLinks button{background:#efeff1;color:#111116;border-radius:30px;font-size:14px;font-weight:650;min-height:42px}
+.publicCreator .profileLinks #publicFollow[aria-pressed=false]{background:var(--pink);color:white}
+.publicCreator .profileLinks:has(#publicFollow[hidden]){grid-template-columns:1fr 42px}
+#findVideos{order:3;margin-top:12px;background:#f4f4f6;color:#111;border:0}
+.gridTitle{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:650;height:52px;margin-top:8px;border-bottom:1px solid #ddd;position:relative}
+.gridTitle:after{content:"";position:absolute;bottom:0;width:80px;height:2px;background:currentColor}
+.publicCreator #catalog{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin:0;padding:0}
+.publicCreator .jacket{border-radius:0;margin:0;color:white}
+.publicCreator .videoCard .meta{display:none}
+.publicCreator .jacket i{inset:auto 0 0;justify-content:flex-start;gap:4px;width:100%;height:44px;padding:12px 6px 0;background:linear-gradient(transparent,#0009);border-radius:0;backdrop-filter:none;font-size:12px;font-style:normal;font-weight:600}
+.justWatched .jacket:after{content:"▶  Just watched";position:absolute;inset:0;display:grid;place-items:center;color:white;font-size:clamp(10px,2.9vw,15px);font-weight:700;background:#0009}
+@media(max-width:740px){
+ body:has(#browse.publicCreator:not([hidden]))>header{display:none}
+ body:has(#browse.publicCreator:not([hidden])) main{padding:0;width:100%}
+ #browse.publicCreator{padding-bottom:env(safe-area-inset-bottom)}
+}
+#profileReels{position:fixed;inset:0;width:min(100vw,540px);max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0;background:black;overflow:hidden;color:white;padding:0;--foot:calc(58px + env(safe-area-inset-bottom));--rose:#ff2854}
+#profileReels::backdrop{background:#09090bf5}
+.reelStack{position:absolute;inset:0 0 var(--foot);overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none}
+.reelStack::-webkit-scrollbar{display:none}
+.reelPage{position:relative;height:100%;background:#101012;scroll-snap-align:start;scroll-snap-stop:always;display:grid;place-items:center;cursor:pointer}
+.reelPage video,.reelPage:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.reelPage:after{content:"";pointer-events:none;background:linear-gradient(#0006,transparent 20%,transparent 63%,#0009)}
+.reelPage button{background:#0006;border-radius:50%;width:66px;height:66px;z-index:1}
+.reelPage.running button{display:none}
+.reelHead,.reelReply{position:absolute;inset:0 0 auto;display:flex;align-items:center;padding:max(8px,env(safe-area-inset-top)) 11px 0 0;z-index:2}
+.reelHead form{flex:1;display:flex;align-items:center;min-width:0;height:36px;border:1px solid #fffd;border-radius:9px;padding:0 9px;background:#0002}
+.reelHead input[type=search]{border:0;background:none;padding:4px 6px;color:white;font-size:16px}
+.reelHead input::placeholder{color:white}
+.reelHead form button{font-weight:650;border-left:1px solid #fff7;padding-left:10px;font-size:14px}
+.reelHead .cardActions{position:relative;top:auto;right:auto;margin-left:6px}
+.reelInfo,.reelRail{position:absolute;bottom:calc(var(--foot) + 16px);text-shadow:0 1px 4px #0009}
+.reelInfo{left:14px;width:calc(100% - 90px);font-size:15px}
+.reelName{font-size:17px;font-weight:750}
+.reelInfo p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin:4px 0 9px;overflow-wrap:anywhere}
+.reelSound{font-size:13px;font-weight:600;padding:5px 9px;background:#0005;border-radius:20px}
+.reelRail{right:7px;display:grid;gap:clamp(6px,1.5dvh,16px)}
+.reelRail button{flex-direction:column;width:46px;min-height:43px;gap:1px;font-weight:600;filter:drop-shadow(0 1px 3px #0004)}
+.reelRail svg{fill:currentColor}
+.reelLike[aria-pressed=true]{color:var(--rose)}
+.reelSave[aria-pressed=true]{color:#ffcb52}
+.reelRail small{color:white;font-size:12px}
+.reelAvatar img{width:43px;height:43px;border-radius:50%;border:1.5px solid white}
+#profileReels .reelSeek{position:absolute;bottom:calc(var(--foot) - 7px);width:100%;margin:0;accent-color:white;height:15px;z-index:1;opacity:.8}
+.reelReply{inset:auto 12px calc(8px + env(safe-area-inset-bottom));height:41px;border-radius:30px;background:#222225;padding:0 6px 0 15px;color:#ccc;font-size:15px;z-index:auto}
+.reelReply button{height:100%;width:36px;font-size:20px}
+.reelReply button:first-child{flex:1;width:auto;font-size:14px;justify-content:flex-start}
+.reelPaging{position:absolute;left:10px;top:44%;display:grid;gap:9px}
+.reelPaging button{width:38px;height:38px;border-radius:50%;background:#0007;transform:rotate(90deg)}
+#profileReels output:not(:empty){position:absolute;left:50%;transform:translateX(-50%);top:20%;background:#000c;border-radius:15px;padding:8px 14px;text-align:center;font-size:14px}
+@media(pointer:coarse){.reelPaging{display:none}}
+@media(max-width:740px){
+ body:has(dialog.discussion[open]) #profileReels .reelPage video{object-fit:contain;object-position:top;height:calc(var(--threadHeight,100dvh)*.34);top:var(--threadTop,0px)}
+ body:has(dialog.discussion[open]) #profileReels :is(.reelHead,.reelInfo,.reelRail,.reelPage:after,.reelPage button,.reelPaging){display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-account-slide]) #browse.publicCreator{animation:accountIn .24s cubic-bezier(.2,.75,.3,1)}
+ html[data-account-slide]::view-transition-old(root),html[data-account-slide]::view-transition-new(root){mix-blend-mode:normal;animation:none}
+ html[data-account-slide=in]::view-transition-new(root),html[data-account-slide=out]::view-transition-old(root){z-index:2;animation:slideAccount .26s cubic-bezier(.2,.75,.3,1) both}
+ html[data-account-slide=out]::view-transition-old(root){animation-direction:reverse}
+ @keyframes slideAccount{from{transform:translateX(100%)}}
+ #profileReels[open]{animation:reelsIn .19s ease-out}
+ @keyframes accountIn{from{transform:translateX(25%);opacity:.3}}
+ @keyframes reelsIn{from{transform:scale(.96);opacity:.3}}
 }</style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 40%27%3E%3Crect width=%2740%27 height=%2740%27 rx=%279%27 fill=%27%230a0b0d%27/%3E%3Cpath transform=%27translate(6 0) skewX(-15)%27 fill=%27%23c4fa17%27 d=%27M12 12V5l10-2v9h8v7h-8v8q0 3 4 3h3v7h-8q-9 0-9-8V19H5l-5-3 7-1-3-3Z%27/%3E%3C/svg%3E">
 </head>
@@ -1684,7 +1767,146 @@ function creatorHeader(el,user,profile,modal,close,preferences,showTab){
  }
 }
 
-return {profileHandle,creatorHeader}
+// Native scroll snapping keeps the player's navigation inside this account.
+function profileReels(items,start,api){
+ const d=document.createElement('dialog')
+ d.id='profileReels'
+ d.ariaLabel='Profile videos'
+ const bubble='<svg width="27" height="27" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 9 0 1 0 3 17.6L21 22l-1.3-5.3A10 9 0 0 0 12 2"/><path stroke="#333" stroke-linecap="round" stroke-width="2" d="M8 11h.1m4 0h.1m4 0h.1"/></svg>'
+ d.innerHTML='<div class="reelStack"></div>'+
+ '<div class="reelHead"><button aria-label="Back to profile">'+icon('left',26)+'</button><form>'+icon('search',17)+'<input type="search" aria-label="Search this account" placeholder="Search this account"><button>Search</button></form></div>'+
+ '<div class="reelInfo"><button class="reelName"></button><p></p><button class="reelSound">'+icon('sound',16)+'Use sound</button></div>'+
+ '<div class="reelRail"><button aria-label="Back to profile" class="reelAvatar"><img alt=""></button>'+
+ '<button aria-label="Like" class="reelLike">'+icon('heart',29)+'<small></small></button>'+
+ '<button aria-label="Comments" class="reelComments">'+bubble+'<small></small></button>'+
+ '<button aria-label="Save" class="reelSave">'+icon('save',27)+'</button>'+
+ '<button aria-label="Share" class="reelShare">'+icon('share',29)+'</button></div>'+
+ '<input type="range" min="0" max="1000" value="0" aria-label="Seek video" class="reelSeek">'+
+ '<div class="reelReply"><button>Add comment…</button><button aria-label="Add photo">'+icon('gallery',19)+'</button><button aria-label="Emoji">☺</button><button aria-label="Mention">@</button></div>'+
+ '<div class="reelPaging"><button aria-label="Previous video">'+icon('left')+'</button><button aria-label="Next video">'+icon('right')+'</button></div><output aria-live="polite"></output>'
+ document.body.append(d)
+ const q=s=>d.querySelector(s),stack=q('.reelStack'),seek=q('.reelSeek'),search=q('input[type=search]')
+ const pages=items.map((item,i)=>{
+   const page=document.createElement('div')
+   page.className='reelPage'
+   page.innerHTML='<button aria-label="Play video">'+icon('play',32)+'</button>'
+   page.onclick=()=>{
+     if(i!==index)return
+     if(active.error)active.load()
+     if(active.paused)resume(active)
+     else active.pause()
+   }
+   stack.append(page)
+   return page
+ })
+ let index=-1,active,noticeTimer,resumeAfterHide=false
+ const loaded=new Map()
+ const current=()=>items[index]
+ const motion=matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'
+ function notice(message){
+   clearTimeout(noticeTimer);q('output').textContent=message
+   noticeTimer=setTimeout(()=>q('output').textContent='',2300)
+ }
+ function prepare(i){
+   if(!pages[i]||loaded.has(i))return loaded.get(i)
+   const v=document.createElement('video')
+   v.playsInline=true;v.loop=true;v.preload='metadata';v.poster=items[i].cover
+   v.onloadedmetadata=()=>{if(v.videoWidth>=v.videoHeight)v.style.objectFit='contain'}
+   v.onplay=()=>{if(v!==active||!d.open)v.pause()}
+   v.onplaying=()=>pages[i].classList.add('running')
+   v.onpause=()=>pages[i].classList.remove('running')
+   v.onerror=()=>{if(active===v)notice('Video unavailable. Tap to retry.')}
+   v.ontimeupdate=()=>{if(v===active&&v.duration)seek.value=1000*v.currentTime/v.duration}
+   pages[i].prepend(v);loaded.set(i,v);v.src=items[i].url
+   return v
+ }
+ function release(i,v){
+   v.pause();v.removeAttribute('src');v.load();v.remove();loaded.delete(i)
+ }
+ function resume(v){
+   v.play().catch(e=>{
+     if(v!==active||!d.open||e.name!=='NotAllowedError')return
+     v.muted=true;v.play().then(()=>notice('Tap video for sound')).catch(()=>{})
+   })
+ }
+ function counts(){
+   const t=current(),liked=api.profile.likes.includes(t.id)
+   q('.reelLike').ariaPressed=String(liked)
+   q('.reelLike small').textContent=Number(t.likes||0).toLocaleString()
+   q('.reelSave').ariaPressed=String(api.profile.saved.includes(t.id))
+   q('.reelComments small').textContent=localData('comments.'+t.id).length
+ }
+ function select(i){
+   if(!pages[i]||index===i)return
+   active?.pause();index=i;seek.value=0
+   for(const [n,v] of loaded)if(Math.abs(n-i)>1)release(n,v)
+   active=prepare(i);active.muted=false
+   if(active.currentTime)active.currentTime=0
+   resume(active);prepare(i+1);prepare(i-1)
+   const item=current()
+   q('.reelAvatar img').src=items[start].avatar||items[start].cover
+   q('.reelName').textContent=item.artist
+   q('.reelInfo p').textContent=item.title
+   q('.reelPaging button').disabled=!index
+   q('.reelPaging button:last-child').disabled=index===items.length-1
+   q('.cardActions')?.remove()
+   if(item.mine||item.local)api.actions(q('.reelHead'),item,false)
+   counts();api.watched(item)
+ }
+ function go(i){
+   if(pages[i])stack.scrollTo({top:i*stack.clientHeight,behavior:motion})
+ }
+ function align(){stack.scrollTop=index*stack.clientHeight}
+ const observer=new ResizeObserver(align)
+ d.showModal();select(start);align();observer.observe(stack)
+ stack.onscroll=()=>{if(stack.clientHeight&&d.open)select(Math.round(stack.scrollTop/stack.clientHeight))}
+ q('.reelPaging button').onclick=()=>go(index-1)
+ q('.reelPaging button:last-child').onclick=()=>go(index+1)
+ q('.reelHead>button').onclick=q('.reelAvatar').onclick=q('.reelName').onclick=()=>d.close()
+ seek.oninput=()=>{if(Number.isFinite(active.duration))active.currentTime=active.duration*seek.value/1000}
+ q('.reelLike').onclick=()=>{api.toggle('likes',current().id);counts()}
+ q('.reelSave').onclick=()=>{api.toggle('saved',current().id);counts()}
+ q('.reelShare').onclick=()=>api.share(current(),notice)
+ q('.reelSound').onclick=()=>{d.close();api.sound(current())}
+ q('.reelComments').onclick=()=>api.comments(current(),counts)
+ q('.reelReply').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
+   api.comments(current(),counts)
+   const field=document.getElementById(['commentText','addPhoto','emojiToggle','mention'][i])
+   if(i)field.click();else field.focus()
+ })
+ q('form').onsubmit=e=>{
+   e.preventDefault()
+   const term=search.value.trim().toLowerCase()
+   search.blur()
+   for(let j=1;j<=items.length;j++){
+     const n=(index+j)%items.length
+     if(items[n].title.toLowerCase().includes(term)){go(n);return}
+   }
+   notice('No matching videos on this profile.')
+ }
+ stack.addEventListener('click',e=>{
+   if(active.muted){e.stopPropagation();active.muted=false;resume(active)}
+ },true)
+ d.onkeydown=e=>{
+   e.stopPropagation()
+   if(e.target.matches('input'))return
+   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();go(index+(e.key==='ArrowDown'?1:-1))}
+ }
+ function visibility(){
+   if(document.hidden){resumeAfterHide=!active.paused;active.pause()}
+   else if(resumeAfterHide&&d.open)resume(active)
+ }
+ document.addEventListener('visibilitychange',visibility)
+ d.onclose=()=>{
+   observer.disconnect();document.removeEventListener('visibilitychange',visibility)
+   clearTimeout(noticeTimer);active=null
+   for(const [i,v] of loaded)release(i,v)
+   d.remove();api.closed()
+ }
+ return counts
+}
+
+return {profileHandle,creatorHeader,profileReels}
 })();
 registry.newage=(()=>{
 // Two through-arranged 16-bar sketches. Offsets are in sixteenth notes.
@@ -4816,7 +5038,7 @@ const {scene,vertical}=registry.visuals;
 const {chart,discussion,webCopy,postCover}=registry.community;
 const {isVideo}=registry.imports;
 const {studio}=registry.studio;
-const {creatorHeader,profileHandle}=registry.profile;
+const {creatorHeader,profileHandle,profileReels}=registry.profile;
 const {bindDownload}=registry.export;
 
 const $=s=>document.getElementById(s),dialog=$('dialog'),stage=$('stage')
@@ -4860,7 +5082,7 @@ let swipe=null,forward=[],motion=[]
 const exclusive=t=>t.exclusive||[7,14,15].includes(t.id)
 const hosted=!!globalThis.TRILLEWW_COMMUNITY
 const vercel=!!globalThis.TRILLEWW_VERCEL
-let shared=[],loadingFeed=false,firstFeed=true
+let shared=[],loadingFeed=false,firstFeed=true,reelCounts
 const myVideos=()=>[...edits,...shared.filter(t=>t.mine)]
 const communityPosts=()=>[...edits.filter(t=>t.published),...shared].filter(t=>!profile.hidden.includes(t.id)).sort((a,b)=>(b.created||0)-(a.created||0))
 const followKey=t=>t.profileId&&!t.profileId.startsWith('creator-')?'profile:'+t.profileId:t.artist
@@ -4974,8 +5196,12 @@ async function refreshFeed(){
      if(first)setSong(first,tab==='feed'&&!dialog.open,false)
      else showEmptyFeed()
    }
+   if(firstFeed&&tab==='feed'&&target&&new URLSearchParams(location.search).get('profile')==='1'){
+     const linked=communityPosts().find(t=>t.id===target)
+     if(linked)showTab('creator',linked)
+   }
    firstFeed=false;rank();sync()
-   if(changed&&!dialog.open&&!$('catalog')?.classList.contains('selecting')&&
+   if(changed&&!dialog.open&&!$('profileReels')?.open&&!$('catalog')?.classList.contains('selecting')&&
       ((tab==='profile'&&browseFilter==='Posted Videos')||(tab==='discover'&&browseFilter==='Creator Communities')))showTab(tab,browseFilter)
  }catch{if(firstFeed){showEmptyFeed();toast('Community unavailable. Refresh to retry.')}}
  finally{loadingFeed=false;startFeed()}
@@ -4990,7 +5216,7 @@ async function likePost(item){
    profile.likes=profile.likes.filter(id=>id!==item.id)
    if(!liked)profile.likes.push(item.id)
    save();toast('Could not update like.')
- }finally{pendingLikes.delete(item.id);sync()}
+ }finally{pendingLikes.delete(item.id);sync();if($('profileReels')?.open)reelCounts?.()}
 }
 const get=id=>all().find(s=>String(s.id)===String(id))
 const opts=(items,sel)=>items.map(v=>`<option ${sel===v?'selected':''}>${esc(v)}</option>`).join('')
@@ -5140,6 +5366,7 @@ function profileGrid(grid,items,draft){
  const rows=items.map((item,i)=>{
    const row=document.createElement('article')
    row.className='videoCard'
+   if(!draft)row.dataset.post=item.id
    row.innerHTML=draft?'<button class="card"><span class="jacket"><img alt="" src="'+tracks[item.track]?.cover+'"><i>'+icon('play',18)+'</i></span><span class="meta"><strong>'+esc(item.name)+'</strong><small>'+item.takes.length+' clips · '+new Date(item.updated).toLocaleDateString()+'</small></span></button>':cards([item],true)
    const card=row.firstElementChild
    card.onclick=()=>{
@@ -5188,14 +5415,31 @@ function libraryCards(grid,items){
    grid.append(row)
  }
 }
+function watched(item){
+ const grid=$('catalog')
+ if(!grid)return
+ grid.querySelector('.justWatched')?.classList.remove('justWatched')
+ for(const card of grid.querySelectorAll('.videoCard'))if(card.dataset.post===String(item.id))card.classList.add('justWatched')
+}
 async function openProfilePlayer(items,index,draft=false){
  const item=items[index],many=items.length>1
  pause()
- modal(draft?item.name:item.title,`
-   ${draft?'<p id="draftLoading" class="sub" role="status">Opening draft…</p><div id="editor" hidden></div>':'<video id="ownMovie" playsinline controls loop></video>'}
+ if(!draft){
+   reelCounts=profileReels(items,index,{actions,profile,toggle,watched,share:sharePost,
+     closed:()=>{reelCounts=null;hideActions()},
+     sound:t=>make(t,{selected:true}),
+     comments(t,refresh){
+       const dispose=discussion(t,modal,$,profile,toggle,()=>sharePost(t),account.user)
+       cleanup=()=>{dispose();refresh()}
+     }
+   })
+   return
+ }
+ modal(item.name,`
+   <p id="draftLoading" class="sub" role="status">Opening draft…</p><div id="editor" hidden></div>
    <div class="profileActions">
      ${many?`<button id="ownPrev" aria-label="Previous">${icon('left')}</button>`:''}
-     ${draft?'<button class="outline" id="editDraft" disabled>Edit draft</button>':''}
+     <button class="outline" id="editDraft" disabled>Edit draft</button>
 
      ${many?`<button id="ownNext" aria-label="Next">${icon('right')}</button>`:''}
    </div>`,'profilePlayer')
@@ -5208,9 +5452,6 @@ async function openProfilePlayer(items,index,draft=false){
  function playFile(video,url){
    video.src=url;video.play().catch(()=>{})
    cleanup=()=>{video.pause();video.removeAttribute('src');video.load();if(draft)URL.revokeObjectURL(url)}
- }
- if(!draft){
-   return playFile($('ownMovie'),item.url)
  }
  const root=$('editor'),loading=$('draftLoading'),edit=$('editDraft')
  const ready=ok=>{
@@ -5239,6 +5480,7 @@ async function deleteOwned(item,draft=false){
  const what=draft?'drafts and their clips':'videos'
  const warning=!draft&&items.some(t=>t.owner||t.mine)?' Published copies will also be removed from the community Feed.':''
  if(!confirm('Are you sure? Permanently delete '+items.length+' selected '+what+' from this device?'+warning))return
+ $('profileReels')?.close()
  close()
  let failed=0
  for(const t of items){
@@ -5641,25 +5883,55 @@ function more(t){
  }
  menu(t.title,rows,ranked.find(v=>v.id===t.id)?.reason||t.artist)
 }
+window.addEventListener('scroll',()=>{
+ if(tab==='creator')$('browse').classList.toggle('condensed',scrollY>148)
+},{passive:true})
+function accountSlide(open,render){
+ if(reduced||!document.startViewTransition||!phoneFeed.matches)return render()
+ const root=document.documentElement
+ root.dataset.accountSlide=open?'in':'out'
+ document.startViewTransition(render).finished.finally(()=>{delete root.dataset.accountSlide})
+}
 function publicProfile(person){
  const items=communityPosts().filter(t=>followKey(t)===followKey(person))
  const root=$('browse')
  root.className='creatorPage publicCreator'
- root.innerHTML=`<section id="creatorHeader" aria-label="Profile">
-   <div class="coverArt"><img src="${esc(person.cover)}" alt=""></div>
-   <button class="profileGear" aria-label="Back to feed">${icon('back',22)}</button>
+ root.innerHTML=`<div class="creatorBar"><button aria-label="Back to feed">${icon('left',24)}</button>
+   <img alt="" src="${esc(person.avatar||person.cover)}"><button class="compactFollow"></button>
+   <button class="shareProfile" aria-label="Share profile">${icon('share',24)}</button></div>
+   <section id="creatorHeader" aria-label="Profile">
    <div class="profileAvatar"><img src="${esc(person.avatar||person.cover)}" alt=""></div>
    <h1>${esc(person.artist)}</h1><div class="handle">@${esc(person.artist)}</div>
    <div class="profileCounts">
      <span><b data-following>—</b>Following</span><span><b data-followers>—</b>Followers</span>
      <span><b>${items.reduce((n,p)=>n+Number(p.likes||0),0)}</b>Likes</span>
-     <span><b>${items.length}</b>Videos</span>
    </div>
-   <div class="profileLinks"><button class="primary" id="publicFollow"></button></div>
+   <div class="profileLinks"><button class="primary" id="publicFollow"></button><button class="sendProfile">Share profile</button><button class="findPosts" aria-label="Search videos">${icon('search')}</button></div>
+   <input type="search" hidden id="findVideos" placeholder="Search this account" aria-label="Search this account">
  </section>
- <h2>Posted Videos</h2><div class="cards" id="catalog"></div>`
- root.querySelector('.profileGear').onclick=()=>showTab('feed')
+ <div class="gridTitle"><svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="3"><path d="M3 1v4m6-4v4m6-4v4M3 7v4m6-4v4m6-4v4M3 13v4m6-4v4m6-4v4"/></svg> Posted Videos · ${items.length}</div><div class="cards" id="catalog"></div>`
+ root.querySelector('.creatorBar button').onclick=()=>accountSlide(false,()=>showTab('feed'))
+ root.querySelector('.sendProfile').onclick=root.querySelector('.shareProfile').onclick=async()=>{
+   const url=location.origin+'/?profile=1&track='+encodeURIComponent(person.id)
+   try{
+     if(navigator.share)await navigator.share({title:person.artist,url})
+     else{await navigator.clipboard.writeText(url);toast('Profile link copied')}
+   }catch(e){if(e.name!=='AbortError')toast('Could not share profile.')}
+ }
+ const find=$('findVideos')
+ root.querySelector('.findPosts').onclick=()=>{
+   find.hidden=!find.hidden
+   if(find.hidden){find.value='';find.oninput()}else find.focus()
+ }
+ find.oninput=()=>{
+   const term=find.value.trim().toLowerCase()
+   Array.from($('catalog').children).forEach((el,i)=>el.hidden=!items[i].title.toLowerCase().includes(term))
+ }
  const follow=$('publicFollow')
+ const compact=root.querySelector('.compactFollow')
+ compact.onclick=()=>follow.click()
+ function mirror(){compact.hidden=follow.hidden;compact.textContent=follow.textContent}
+ new MutationObserver(mirror).observe(follow,{childList:true,attributes:true})
  $('creatorHeader').dataset.followTarget=followKey(person)
  syncFollows()
  function update(){
@@ -5667,27 +5939,36 @@ function publicProfile(person){
    follow.textContent=follows(person)?'Following':'Follow'
  }
  follow.onclick=()=>{toggle('following',followKey(person));update()}
- update()
+ update();mirror()
  for(const [index,t] of items.entries()){
    const card=document.createElement('article')
    card.className='videoCard'
+   card.dataset.post=t.id
    card.innerHTML=cards([t],true)
+   card.firstElementChild.ariaLabel=t.title
+   card.querySelector('.jacket i').innerHTML=icon('heart',15)+' '+Number(t.likes||0).toLocaleString()
    card.firstElementChild.onclick=()=>openProfilePlayer(items,index)
    $('catalog').append(card)
  }
+ watched(person)
 }
 function artist(){
  const name=song.artist
  if(song.local||song.mine||song.artist==='You'&&!song.remote){showTab('profile');return}
- if(song.remote)return showTab('creator',song)
+ if(song.remote){
+   const person=song
+   pause()
+   return accountSlide(true,()=>showTab('creator',person))
+ }
  modal(name,`<div class="line"><img class="portrait" src="${song.avatar}" alt=""><span>${esc(song.genre)} · ${esc(song.region||'Independent')}</span><button class="outline" id="fArtist">${profile.following.includes(name)?'Following':'Follow'}</button></div><p class="sub">Sounds by ${esc(name)}</p>`+all().filter(t=>t.artist===name).map(t=>`<button class="entry" data-play="${t.id}"><img src="${t.id===14?t.tile:t.cover}" alt="">${meta(t)}</button>`).join(''))
  $('fArtist').onclick=()=>{toggle('following',name);close()}
 }
-async function share(){
+function share(){return sharePost(song)}
+async function sharePost(song,notify=toast){
  if(song.remote||song.published){
    const link=location.origin+'/?track='+song.id
    try{if(navigator.share)await navigator.share({title:song.title,url:link})
-   else{await navigator.clipboard.writeText(link);toast('Post link copied')}}catch{}
+   else{await navigator.clipboard.writeText(link);notify('Post link copied')}}catch{}
    return
  }
  if(song.local){
