@@ -43,8 +43,12 @@ input{accent-color:var(--accent)}input[type=range]{cursor:pointer;min-width:0}
 .soundrow{gap:1rem;color:#ebebeb;font-size:.88rem;font-weight:500}
 #use{background:#fafafa;color:#101014;min-height:2.5rem;padding:.52rem 1rem;border-radius:24px;font-weight:700;gap:.5rem}#use:hover{background:#ddd}
 #actions{position:absolute;display:flex;flex-direction:column;right:1.32rem;bottom:4.75rem;gap:.75rem}#actions button{width:2.87rem;height:2.87rem}#like.on svg,#save.on svg,.on svg.mark{fill:var(--accent);stroke:var(--accent)}
-.player{gap:1rem;position:absolute;bottom:1rem;left:3.1%;right:3.1%;font-size:.84rem;font-variant-numeric:tabular-nums}.player button{min-height:2.35rem;width:1.65rem}.player button:hover{color:var(--accent)}
-.wavebar{position:relative;flex:1;height:2.25rem;min-width:0}#wave,#seek{position:absolute;inset:0;width:100%;height:100%;margin:0}#seek{opacity:0}.wavebar:focus-within{outline:2px solid #d8fc68}
+#stage .player{position:absolute;inset:auto 0 0;height:28px}
+#stage .player:before{content:"";position:absolute;inset:auto 0 0;height:3px;background:linear-gradient(to right,#fff var(--played,0%),#ffffff45 var(--played,0%));pointer-events:none}
+#stage .player:active:before,#stage .player:has(:focus-visible):before{height:6px}
+@media(prefers-reduced-motion:no-preference){#stage .player:before{transition:height .12s ease-out}}
+#seek{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;touch-action:none}
+#stage #full{position:absolute;right:3%;bottom:29px;width:40px;height:40px}
 aside{display:flex;flex-direction:column;min-width:0}aside .heading{height:2rem;margin-bottom:1.05rem}#autoplay{font-size:.9rem;color:#c5c5cb;gap:.66rem}#autoplay b{display:flex;padding:3px;background:#424247;border-radius:20px;width:2.32rem}#autoplay b:before{content:"";width:1rem;height:1rem;background:#fff;border-radius:100%}#autoplay[aria-checked=true] b{background:var(--accent);justify-content:flex-end}
 #queue{display:grid;grid-template-rows:repeat(5,1fr);flex:1;min-height:0}
 .qrow{display:flex;align-items:center;min-width:0;gap:.9rem;border-bottom:1px solid #ffffff14}.qrow:last-child{border:0}.qrow:hover{background:#ffffff06}.qplay{justify-content:flex-start;gap:1rem;text-align:left;flex:1;min-width:0;height:100%}.thumb{position:relative;flex-shrink:0}
@@ -805,11 +809,6 @@ dialog.discussion[open]{display:flex;flex-direction:column;overflow:hidden;paddi
  #actions :is(#like,#save).on{color:var(--pink)}
  #actions #comments svg{width:28px;height:28px}
  #actions #likeCount{background:none;top:76%;font-size:12px;font-weight:700}
- #stage .player{bottom:0;left:12px;right:12px;gap:9px;height:36px;font-size:11px}
- #stage .player button{width:30px;min-height:34px}
- #stage .player svg{width:18px;height:18px}
- #stage .wavebar{height:30px}
- #stage #wave{height:22px;top:4px}
  #stage #full{display:none}
 }
 @media(max-width:740px){
@@ -1084,7 +1083,7 @@ dialog.discussion[open]{display:flex;flex-direction:column;overflow:hidden;paddi
 <div id="description">
 <div class="artist"><button id="artist"></button><button id="follow"></button></div>
 <h1 id="title"></h1>
-<div class="soundrow"><button id="use"><i data-icon="sound" data-size="18"></i>Use sound</button><small class="tempoBadge" id="feedTempo"></small><span id="genre"></span></div>
+<div class="soundrow"><button id="use"><i data-icon="sound" data-size="18"></i>Use sound</button><span id="genre"></span></div>
 </div>
 <div id="actions">
 <button class="feedOnly" id="feedAvatar" aria-label="View creator"><img alt=""><span>+</span></button>
@@ -1095,13 +1094,9 @@ dialog.discussion[open]{display:flex;flex-direction:column;overflow:hidden;paddi
 <button id="more" class="glass" title="More" aria-label="More options" data-icon="more" data-size="21"></button>
 </div>
 <div class="player">
-<button id="play" aria-label="Play" data-icon="play" data-size="25"></button>
-<span id="time">0:00</span>
-<div class="wavebar"><canvas id="wave" width="1100" height="80"></canvas><input type="range" min="0" max="1000" value="0" aria-label="Seek" id="seek"></div>
-<span id="length"></span>
-<button id="next" aria-label="Next track" data-icon="skip" data-size="21"></button>
-<button id="full" aria-label="Fullscreen" data-icon="expand" data-size="22"></button>
+<input type="range" min="0" max="1000" value="0" aria-label="Seek video" id="seek">
 </div>
+<button id="full" aria-label="Fullscreen" data-icon="expand" data-size="22"></button>
 </article>
 <aside><div class="heading"><h2>Up next</h2><button id="autoplay" role="switch" aria-checked="true">Autoplay<b></b></button></div>
 <div id="queue"></div></aside>
@@ -5114,14 +5109,14 @@ registry.app=(()=>{
 const {identity,accountUI,syncPreferences}=registry.account;
 const {tracks,trending,mix,cohorts,regions,fmt}=registry.catalog;
 const {recommend}=registry.rank;
-const {mixer,makeTransport,songBuffer,waveform,randomizer,prepareSound}=registry.sound;
+const {mixer,makeTransport,songBuffer,randomizer,prepareSound}=registry.sound;
 const {icon,icons,escapeText}=registry.icons;
 const {scopeStorage,clips,localTrack,revokeClip,readProfile,storeProfile,removeProject,localData}=registry.store;
 const {scene,vertical}=registry.visuals;
 const {chart,discussion,webCopy,postCover}=registry.community;
 const {isVideo}=registry.imports;
 const {studio}=registry.studio;
-const {creatorHeader,profileHandle,profileReels,avatarSource,playbackCue,tempoLabel}=registry.profile;
+const {creatorHeader,profileHandle,profileReels,avatarSource,playbackCue}=registry.profile;
 const {bindDownload}=registry.export;
 
 const $=s=>document.getElementById(s),dialog=$('dialog'),stage=$('stage')
@@ -5147,7 +5142,7 @@ scopeStorage(account.user?.id)
 const profile=Object.assign({likes:[],following:[],saved:[],events:[],hidden:[],genres:[],age:'',region:'',autoplay:true},account.profile||readProfile(account.user))
 const save=()=>{storeProfile(profile);syncPreferences(account,profile,toast)}
 const esc=escapeText
-let edits=[],song,transport,img,peaks=[],tab='feed',mode='For You',queue=[],ranked=[],recent=[],started=false
+let edits=[],song,transport,img,tab='feed',mode='For You',queue=[],ranked=[],recent=[],started=false
 let playVersion=0,silentClock=null,initialPlayback=true
 let buffered=null,preloadTimer
 let cleanup,toastTimer,lastTime=0,listenSeconds=0,didListen=false,updateId=0,feedClock=0,browseFilter
@@ -5672,16 +5667,11 @@ function paint(t){
 }
 function current(){return song.url?movie.currentTime:silentClock!==null?Math.min(song.duration,(performance.now()-silentClock)/1000):transport?.pos()||0}
 function playing(){return song.url?!movie.paused:!!transport?.playing}
-function playIcon(){
- const on=playing()
- $('play').innerHTML=icon(on?'pause':'play',24)
- $('play').setAttribute('aria-label',on?'Pause':'Play')
-}
 function drawBar(){
  const s=current(),d=song.duration||1
- $('seek').value=Math.round(s*1000/d);$('time').textContent=fmt(s)
+ $('seek').value=Math.round(s*1000/d)
+ $('seek').setAttribute('aria-valuetext',fmt(s)+' / '+fmt(d))
  stage.style.setProperty('--played',Math.min(100,s*100/d)+'%')
- drawWave($('wave'),peaks,s/d)
 }
 function videoBars(t){
  const rnd=randomizer(87+(Number(t.id)||0))
@@ -5730,15 +5720,13 @@ function setSong(t,autostart=false,history=true){
    movie.onerror=()=>{if(movie.hasAttribute('src'))toast('Video could not be decoded on this device.')}
  }
  $('screen').hidden=!!t.url
- peaks=videoBars(t)
- $('title').textContent=t.title;stage.classList.toggle('headline',t.id===14);$('genre').textContent=t.genre;$('length').textContent=fmt(t.duration)
+ $('title').textContent=t.title;stage.classList.toggle('headline',t.id===14);$('genre').textContent=t.genre
  $('artist').innerHTML=`<img src="${esc(avatarSource(t))}" alt="">${esc(t.artist)}`
- $('feedTempo').textContent=tempoLabel(t)
  img=ready?.art||new Image();img.onload=()=>{if(t!==song)return;paint(0);if(started&&!t.url)revealFeed()}
  if(!ready)img.src=t.cover
  else if(img.naturalWidth)paint(0)
  stage.setAttribute('aria-label',t.title+' by '+t.artist)
- drawBar();rank();sync();playIcon()
+ drawBar();rank();sync()
  if(autostart)play()
  else if(!t.url&&!initialPlayback)warm(t)
 }
@@ -5772,7 +5760,7 @@ function warm(t){
 function ensure(){
  if(song.url||transport)return
  const b=songBuffer(song)
- transport=makeTransport(b);peaks=waveform(b.getChannelData(0),190)
+ transport=makeTransport(b)
 }
 function startFeed(){
  if(!initialPlayback||document.hidden||tab!=='feed'||dialog.open)return
@@ -5792,13 +5780,12 @@ async function play(){
      movie.muted=true
      try{await movie.play()}catch{if(version===playVersion)toast('Tap to play')}
    }
-   if(version===playVersion)playIcon()
    return
  }
  try{
    if(img?.naturalWidth)revealFeed()
    const {audio,gain}=mixer();gain.gain.value=.74
-   ensure();transport.play();lastTime=current();playIcon()
+   ensure();transport.play();lastTime=current()
    if(audio.state!=='running'){
      silentClock=performance.now()-lastTime*1000
      audio.resume().then(()=>{if(version===playVersion)syncSound()}).catch(()=>{})
@@ -5813,7 +5800,7 @@ function pause(){
  const position=silentClock!==null?current():null
  transport?.pause()
  if(position!==null)transport?.seek(position)
- silentClock=null;playIcon()
+ silentClock=null
 }
 function togglePlay(){
  const wasPlaying=playing()
@@ -6306,7 +6293,7 @@ $('follow').onclick=()=>toggle('following',followKey(song))
 $('feedAccount').onclick=()=>$('profile').click()
 $('feedSearch').onclick=search
 $('feedAvatar').onclick=e=>{if(e.target.closest('span'))$('follow').click();else artist()}
-$('artist').onclick=artist;$('play').onclick=togglePlay;$('next').onclick=()=>advance()
+$('artist').onclick=artist
 $('like').onclick=()=>toggle('likes',song.id);$('save').onclick=()=>{toggle('saved',song.id);toast(profile.saved.includes(song.id)?'Saved to Library':'Removed from saved')}
 $('more').onclick=()=>more(song);$('share').onclick=share
 $('autoplay').onclick=()=>{profile.autoplay=!profile.autoplay;save();sync()}
@@ -6436,7 +6423,7 @@ document.addEventListener('keydown',e=>{
  const key=e.key,el=e.target
  if(key==='Escape')stage.classList.remove('wide')
  if(el.matches('input,select,textarea,#ownMovie'))return
- if(!dialog.open&&tab==='feed'&&key.startsWith('Arrow')&&innerWidth>=1600&&!el.closest('button')&&el!==stage){e.preventDefault();$('play').focus();return}
+ if(!dialog.open&&tab==='feed'&&key.startsWith('Arrow')&&innerWidth>=1600&&!el.closest('button')&&el!==stage){e.preventDefault();stage.focus();return}
  if(!dialog.open&&tab==='feed'&&!el.closest('button')&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' ','Enter','MediaPlayPause','MediaTrackNext','MediaTrackPrevious'].includes(key)){
    e.preventDefault()
    if(['ArrowUp','ArrowDown','MediaTrackNext','MediaTrackPrevious'].includes(key))advance(['ArrowUp','MediaTrackPrevious'].includes(key))
