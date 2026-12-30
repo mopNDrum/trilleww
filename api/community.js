@@ -11,6 +11,30 @@ const access='private'
 const clean=(s,n)=>String(s||'').trim().slice(0,n)
 const mediaKey=(id,owner)=>'community/media/'+id+'/'+sign('owner:'+id+':'+owner)
 
+// Use the same identities as posts. Never return another account's follow list.
+async function follows(req,res,actor){
+ const {target=actor,initial=[],changes=[]}=req.body||{}
+ const valid=k=>typeof k==='string'&&k.length>0&&k.length<=90&&!/[\x00-\x1f]/.test(k)
+ check(valid(target)&&Array.isArray(initial)&&initial.length<=2000&&initial.every(valid)&&
+   Array.isArray(changes)&&changes.length<=2000&&changes.every(c=>valid(c?.key)&&typeof c.on==='boolean'),400,'Invalid follows.')
+ let summary
+ await updateFeed(rows=>{
+   const row=rows.find(r=>r.id===actor)
+   const list=new Set(row?row.keys:initial)
+   for(const {key,on} of changes)on?list.add(key):list.delete(key)
+   list.delete(actor)
+   check(list.size<=2000,400,'Following limit reached.')
+   const keys=[...list]
+   const changed=row?keys.length!==row.keys.length||keys.some((k,i)=>k!==row.keys[i]):keys.length>0||changes.length>0
+   if(row)row.keys=keys
+   else if(changed)rows.push({id:actor,keys})
+   summary={keys,self:actor===target,followers:rows.filter(r=>r.keys.includes(target)).length,
+     following:rows.find(r=>r.id===target)?.keys.length||0}
+   if(changed)return true
+ },'community/follows-v1.json')
+ return res.json(summary)
+}
+
 async function upload(req,res,user,owner){
  const {id,title,artist,genre,duration,bpm,mime,cover}=req.body||{}
  check(uuid(id)&&uuid(owner)&&['video/mp4','video/webm'].includes(mime)&&duration>0&&duration<=181&&bpm>=40&&bpm<=240&&clean(title,55)&&clean(artist,40),400,'Check video details.')
@@ -73,6 +97,10 @@ export default async function handler(req,res){
    const visitor=req.headers['x-trilleww-visitor'],owner=req.headers['x-trilleww-owner']
    check(sameSite(req)&&uuid(visitor),403,'Open TRILLEWW to continue.')
    const user=session(req)?.user
+   if(method==='POST'&&route==='follows'){
+     check(req.body?.creator===(user?.name||null),409,'Refresh your account to sync follows.')
+     return await follows(req,res,user?.name||'profile:'+sign('profile:'+visitor))
+   }
    if(method==='POST'&&!route)return await upload(req,res,user,owner)
    const voter=sign('like:'+(user?.id||visitor))
    if(method==='GET'&&!route){

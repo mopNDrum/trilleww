@@ -714,6 +714,8 @@ dialog.discussion[open]{display:flex;flex-direction:column;overflow:hidden;paddi
 #creatorHeader .profileCounts>*{width:33%;align-items:start;border:0;font-size:11px}
 #creatorHeader .profileCounts b{font-size:16px}
 #creatorHeader .profileCounts button:first-of-type{order:-1}
+.publicCreator #creatorHeader .profileCounts{width:min(100%,390px);margin-top:clamp(30px,9vw,52px)}
+.publicCreator #creatorHeader .profileCounts>*{width:25%;font-size:12px}
 #creatorHeader .profileBio{margin:0;order:1}
 .profileLinks{display:flex;order:2;gap:7px;margin-top:14px;flex-wrap:wrap}
 .profileLinks .outline{padding:7px 12px;min-height:34px;font-size:13px}
@@ -1616,8 +1618,8 @@ function creatorHeader(el,user,profile,modal,close,preferences,showTab){
    <h1>${escapeText((user&&info.display)||handle)}</h1><div class="handle">@${escapeText(handle)}</div>
    <p class="profileBio">${escapeText(bio||'Making music videos on trilleww.')}</p>
    <div class="profileCounts">
-     <span><b>${Number(user?.followerCount)||0}</b>Followers</span>
-     <button data-library="Following"><b>${profile.following.length}</b>Following</button>
+     <span><b data-followers>${globalThis.TRILLEWW_VERCEL?'—':Number(user?.followerCount)||0}</b>Followers</span>
+     <button data-library="Following"><b data-following>${profile.following.length}</b>Following</button>
      <button data-library="Liked"><b>${profile.likes.length}</b>Likes</button>
    </div>
    <div class="profileLinks"><button class="outline editCreator">Edit profile</button><button class="outline" data-library="Saved">Saved</button><button class="outline" data-library="History">Library</button></div>`
@@ -4896,8 +4898,47 @@ async function community(path='',method='GET',body,owner,signal){
  if(!response.ok)throw Error(data.error||'Community unavailable.')
  return data
 }
+// Keep offline edits until acknowledged. Only seed a missing server record.
+let syncingFollows=false,followAgain=false
+async function syncFollows(){
+ if(!vercel||document.hidden)return
+ if(syncingFollows){followAgain=true;return}
+ const header=$('creatorHeader'),target=header?.dataset.followTarget
+ const changes=profile.followChanges||[]
+ if(!header&&!account.user&&!changes.length&&!profile.following.length)return
+ syncingFollows=true
+ try{
+   const creator=account.user?.creator?account.user.name:null
+   const data=await community('/follows','POST',{creator,target,initial:profile.following,changes})
+   if(!Array.isArray(data.keys))return
+   const pending=(profile.followChanges||[]).slice(changes.length)
+   const keys=new Set(data.keys)
+   for(const change of pending)change.on?keys.add(change.key):keys.delete(change.key)
+   const next=[...keys]
+   if(changes.length||JSON.stringify(next)!==JSON.stringify(profile.following)){
+     profile.followChanges=pending;profile.following=next
+     save();sync();rank()
+   }
+   if(header?.isConnected){
+     header.querySelector('[data-followers]').textContent=data.followers.toLocaleString()
+     header.querySelector('[data-following]').textContent=data.following.toLocaleString()
+     const button=header.querySelector('#publicFollow')
+     if(button){
+       button.hidden=data.self
+       button.ariaPressed=String(keys.has(target))
+       button.textContent=keys.has(target)?'Following':'Follow'
+     }
+   }
+ }catch{
+   if(changes.length)toast('Follow saved on this device. Sync will retry.')
+ }finally{
+   syncingFollows=false
+   if(followAgain){followAgain=false;syncFollows()}
+ }
+}
 async function refreshFeed(){
  if(!hosted||loadingFeed||document.hidden)return
+ syncFollows()
  loadingFeed=true
  try{
    const rows=[]
@@ -4981,6 +5022,10 @@ function toggle(key,id){
  if(post&&pendingLikes.has(id))return
  const list=profile[key]
  if(list.includes(id))list.splice(list.indexOf(id),1);else list.push(id)
+ if(key==='following'&&vercel){
+   profile.followChanges=[...(profile.followChanges||[]),{key:id,on:list.includes(id)}]
+   syncFollows()
+ }
  if(post&&(post.remote||post.published))likePost(post)
  save();sync();rank()
 }
@@ -5507,7 +5552,10 @@ function showTab(name,filter){
  $('browse').classList.toggle('creatorPage',mine)
  if(name==='inbox')return inbox()
  $('browse').innerHTML=(mine?'<section id="creatorHeader" aria-label="Profile"></section>':`<h1>${lib?'Library':'Discover'}</h1>`)+'<div class="tabs" id="filters"></div><div id="catalog" class="cards"></div>'
- if(mine)creatorHeader($('creatorHeader'),account.user,profile,modal,close,preferences,showTab)
+ if(mine){
+   creatorHeader($('creatorHeader'),account.user,profile,modal,close,preferences,showTab)
+   syncFollows()
+ }
  tabList($('filters'),filters,filter,f=>showTab(name,f))
  const grid=$('catalog')
  if(filter==='Drafts'&&(mine||lib)){
@@ -5602,12 +5650,18 @@ function publicProfile(person){
    <button class="profileGear" aria-label="Back to feed">${icon('back',22)}</button>
    <div class="profileAvatar"><img src="${esc(person.avatar||person.cover)}" alt=""></div>
    <h1>${esc(person.artist)}</h1><div class="handle">@${esc(person.artist)}</div>
-   <div class="profileCounts"><span><b>${items.length}</b>Videos</span><span><b>${items.reduce((n,p)=>n+Number(p.likes||0),0)}</b>Likes</span></div>
+   <div class="profileCounts">
+     <span><b data-following>—</b>Following</span><span><b data-followers>—</b>Followers</span>
+     <span><b>${items.reduce((n,p)=>n+Number(p.likes||0),0)}</b>Likes</span>
+     <span><b>${items.length}</b>Videos</span>
+   </div>
    <div class="profileLinks"><button class="primary" id="publicFollow"></button></div>
  </section>
  <h2>Posted Videos</h2><div class="cards" id="catalog"></div>`
  root.querySelector('.profileGear').onclick=()=>showTab('feed')
  const follow=$('publicFollow')
+ $('creatorHeader').dataset.followTarget=followKey(person)
+ syncFollows()
  function update(){
    follow.ariaPressed=String(follows(person))
    follow.textContent=follows(person)?'Following':'Follow'
