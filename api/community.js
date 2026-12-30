@@ -97,6 +97,32 @@ export default async function handler(req,res){
    const visitor=req.headers['x-trilleww-visitor'],owner=req.headers['x-trilleww-owner']
    check(sameSite(req)&&uuid(visitor),403,'Open TRILLEWW to continue.')
    const user=session(req)?.user
+   if(route==='profiles'){
+     const path='community/search-profiles-v1.json'
+     const profileId=user?.id||sign('profile:'+visitor)
+     if(method==='GET'){
+       const {posts}=await readFeed(path)
+       return res.json({profiles:posts.map(p=>({...p,mine:p.profileId===profileId}))})
+     }
+     check(method==='PUT'&&!user,403,'Creator accounts already appear in search.')
+     const {listed,handle,display}=req.body||{}
+     check(typeof listed==='boolean',400,'Choose your search visibility.')
+     const artist=clean(handle,30),label=clean(display,32)
+     if(listed)check(artist&&!/[\s@]/.test(artist)&&!creatorName(artist)&&!creatorName(label),400,'Choose a different public username or display name.')
+     await updateFeed(rows=>{
+       const i=rows.findIndex(p=>p.profileId===profileId)
+       if(!listed){
+         if(i<0)return
+         rows.splice(i,1)
+       }else{
+         const entry={profileId,artist,display:label}
+         if(i<0)rows.push(entry)
+         else rows[i]=entry
+       }
+       return true
+     },path)
+     return res.json({ok:true})
+   }
    if(method==='POST'&&route==='follows'){
      check(req.body?.creator===(user?.name||null),409,'Refresh your account to sync follows.')
      return await follows(req,res,user?.name||'profile:'+sign('profile:'+visitor))

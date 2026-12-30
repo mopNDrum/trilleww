@@ -1031,7 +1031,24 @@ dialog.discussion[open]{display:flex;flex-direction:column;overflow:hidden;paddi
 @media(prefers-reduced-motion:no-preference){
  .playbackCue{animation:tapPlayback .5s ease-out forwards}
  @keyframes tapPlayback{0%{opacity:0;scale:.85}18%,56%{opacity:1}100%{opacity:0;scale:1.1}}
-}</style>
+}
+
+/* Account and media search */
+.discoverSearch,.peopleSearch #query{width:100%;border:1px solid #ffffff20;border-radius:16px;background:#202025;color:white;min-height:44px;padding:10px 14px}
+.discoverSearch{justify-content:flex-start;color:#c4c4cd;font-size:14px;margin:0 0 4px}
+.peopleSearch .tabs{margin:14px 0;gap:4px;flex-wrap:nowrap}
+.peopleSearch .tabs button{padding:8px 10px;font-size:13px;flex:auto}
+.peopleSearch .tabs .sel{background:#ff375f;color:#fff}
+.peopleSearch #results{max-height:min(55dvh,560px);overscroll-behavior:contain}
+.peopleSearch h3{margin:16px 0 6px;font-size:14px}
+.peopleSearch .entry{padding:8px 4px;gap:12px}
+.peopleSearch .entry span{min-width:0;overflow-wrap:anywhere}
+.peopleSearch .entry .searchFace{border-radius:50%;width:46px;height:46px;aspect-ratio:1;object-fit:cover;flex:none}
+.peopleSearch .entry span>small,#searchStatus{display:block;color:#aaaab4;font-size:13px;margin-top:3px}
+.moreResults{color:#ff6485;padding:10px 4px;font-size:14px}
+.searchChoice{display:flex;align-items:center;font-size:14px;gap:10px;margin:14px 0;color:#ddd}
+.searchChoice input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:#ff375f}
+@media(max-width:370px){.peopleSearch .tabs button{padding-inline:5px}}</style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 40%27%3E%3Crect width=%2740%27 height=%2740%27 rx=%279%27 fill=%27%230a0b0d%27/%3E%3Cpath transform=%27translate(6 0) skewX(-15)%27 fill=%27%23c4fa17%27 d=%27M12 12V5l10-2v9h8v7h-8v8q0 3 4 3h3v7h-8q-9 0-9-8V19H5l-5-3 7-1-3-3Z%27/%3E%3C/svg%3E">
 </head>
 <body>
@@ -1061,7 +1078,7 @@ dialog.discussion[open]{display:flex;flex-direction:column;overflow:hidden;paddi
 <button id="miniProfile" data-tab="profile"><i data-icon="person"></i>Profile</button>
 </nav>
 <div class="tools">
-<button id="search"><i data-icon="search" data-size="19"></i><span>Search artists, sounds</span></button>
+<button id="search"><i data-icon="search" data-size="19"></i><span>Search people, sounds</span></button>
 <button id="projects">Drafts</button>
 <button id="create" class="primary"><i data-icon="plus"></i>Create</button>
 <button id="profile" class="signIn" disabled>Sign in</button>
@@ -1500,7 +1517,7 @@ async function api(action='',data,method='POST'){
 }
 // Each standalone profile gets a random ID wrapped with a password-derived key.
 // This gates local profile selection. It does not encrypt the video database.
-async function unlock(username,password,signup){
+async function unlock(username,password,signup,listed){
  if(!globalThis.crypto?.subtle)fail('Open this file in a recent browser to use accounts.')
  const key=accountKey(username)
  const stored=localStorage.getItem(key)
@@ -1517,6 +1534,7 @@ async function unlock(username,password,signup){
    user={id:crypto.randomUUID(),name:username}
    const blob=await crypto.subtle.encrypt(params,keyMaterial,enc.encode(JSON.stringify(user)))
    if(localStorage.getItem(key))fail('Username already taken. Try signing in.')
+   if(listed)localStorage.setItem('trilleww.creator.'+user.id,JSON.stringify({listed:true,pendingListing:true}))
    localStorage.setItem(key,JSON.stringify({salt:[...salt],iv:[...iv],data:[...new Uint8Array(blob)]}))
  }else{
    if(!record)fail('Incorrect username or password.')
@@ -1621,6 +1639,7 @@ function accountUI(info,modal,preferences){
     <label class="field">Username<input name="username" id="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30" value="${escapeText(name)}" required placeholder="Your username"></label>
     <label class="field">Password<span class="password"><input name="password" id="pass" type="password" autocomplete="${signup?'new-password':'current-password'}" maxlength="128" placeholder="${signup?'12 or more characters':'Enter password'}" required><button type="button" id="reveal">Show</button></span></label>
     ${signup?'<label class="field">Confirm password<input type="password" id="confirm" autocomplete="new-password" maxlength="128" required placeholder="Repeat password"></label>':''}
+    ${signup&&globalThis.TRILLEWW_VERCEL?'<label class="searchChoice"><input type="checkbox" name="listed" checked> Show my username in beta search</label>':''}
     <p id="authError" role="alert" class="danger" hidden></p>
     <button type="submit" class="primary fill" id="submitAuth">${signup?'Create account':'Sign in'}</button>
    </form>
@@ -1673,7 +1692,7 @@ function accountUI(info,modal,preferences){
          if((await creatorRequest()).user?.name.toLowerCase()!==name.toLowerCase())fail('Allow cookies in this browser to sign in.')
          rememberDevice(null)
        }
-       else if(offline)await unlock(name,password,signup)
+       else if(offline)await unlock(name,password,signup,form.elements.listed?.checked)
        else{
          await api(signup?'/signup':'/login',{username:name,password})
          if(!(await api()).user)fail('Allow cookies to sign in.')
@@ -1755,7 +1774,7 @@ function tempoLabel(item){
  const bpm=Number(item.bpm)
  return bpm>0&&Number.isFinite(bpm)?Math.round(bpm)+' BPM':''
 }
-function creatorHeader(el,user,profile,modal,close,preferences,showTab){
+function creatorHeader(el,user,profile,modal,close,preferences,showTab,listProfile){
  let info={}
  try{info=localData('creator')||{}}catch{}
  const handle=profileHandle(user,info)
@@ -1790,7 +1809,8 @@ function creatorHeader(el,user,profile,modal,close,preferences,showTab){
      <label class="field">Display name<input name="display" maxlength="32" value="${escapeText(info.display||'')}"></label>
      <label class="field">Username<input name="handle" required maxlength="30" autocapitalize="none" value="${escapeText(handle)}"></label>
      <label class="field">Bio<textarea name="bio" maxlength="150" rows="3" placeholder="Tell us about yourself">${escapeText(bio)}</textarea></label>
-     <p class="sub">${user?'Changes stay on this device and won’t change your sign-in.':'Sign in or create an account to change your name.'}</p>
+     ${listProfile?'<label class="searchChoice"><input type="checkbox" name="listed" '+(info.listed?'checked':'')+'> Show my username and display name in beta search</label>':''}
+     <p class="sub">${user?'Your sign-in stays the same. Photos and bio stay on this device.':'Sign in or create an account to change your name.'}</p>
      <p role="alert" class="danger"></p><button class="primary fill">Save profile</button>
    </form>`)
    const form=document.getElementById('creatorForm'),picker=form.querySelector('[type=file]')
@@ -1823,13 +1843,20 @@ function creatorHeader(el,user,profile,modal,close,preferences,showTab){
      }catch{error.textContent='Unable to open this photo. Choose another image.'}
      finally{URL.revokeObjectURL(url);submit.disabled=pick.disabled=form.querySelector(".photoRow button").disabled=false}
    }
-   form.onsubmit=e=>{
+   form.onsubmit=async e=>{
      e.preventDefault()
      const name=form.elements.handle.value.trim().replace(/^@+/,'')
      if(!name||/\s/.test(name)){error.textContent='Enter a username without spaces.';return}
-     try{localData('creator',{handle:name,bio:form.elements.bio.value.trim(),display:form.elements.display.value.trim(),cover:nextCover,photo:nextPhoto})}
+     const changes={handle:name,bio:form.elements.bio.value.trim(),display:form.elements.display.value.trim(),cover:nextCover,photo:nextPhoto,listed:!!form.elements.listed?.checked}
+     if(listProfile&&(changes.listed||info.listed)){
+       submit.disabled=true
+       try{await listProfile(changes)}
+       catch(e){error.textContent=e.message;submit.disabled=false;return}
+       submit.disabled=false
+     }
+     try{localData('creator',changes)}
      catch{error.textContent='Unable to save. Check your browser storage.';return}
-     close();creatorHeader(el,user,profile,modal,close,preferences,showTab)
+     close();creatorHeader(el,user,profile,modal,close,preferences,showTab,listProfile)
    }
  }
 }
@@ -5314,12 +5341,20 @@ async function refreshFeed(){
    }
    const changed=shared.map(t=>t.id).join()!==next.map(t=>t.id).join()
    shared=next
+   refreshSearch?.()
    const target=new URLSearchParams(location.search).get('track')
    if(firstFeed||!emptyFeed.hidden||!communityPosts().some(p=>p.id===song.id)){
      const posts=feedPosts()
      const first=(firstFeed&&posts.find(t=>t.id===target))||posts[0]||communityPosts()[0]
      if(first)setSong(first,tab==='feed'&&!dialog.open,false)
      else showEmptyFeed()
+   }
+   const requestedProfile=new URLSearchParams(location.search).get('account')
+   if(firstFeed&&tab==='feed'&&requestedProfile){
+     loadDirectory().catch(()=>{}).then(()=>{
+       const person=people().find(p=>p.profileId===requestedProfile)
+       if(person&&tab==='feed')showTab(person.mine?'profile':'creator',person.mine?undefined:person)
+     })
    }
    if(firstFeed&&tab==='feed'&&target&&new URLSearchParams(location.search).get('profile')==='1'){
      const linked=communityPosts().find(t=>t.id===target)
@@ -5921,7 +5956,7 @@ function showTab(name,filter){
  if(name==='inbox')return inbox()
  $('browse').innerHTML=(mine?'<section id="creatorHeader" aria-label="Profile"></section>':`<h1>${lib?'Library':'Discover'}</h1>`)+'<div class="tabs" id="filters"></div><div id="catalog" class="cards"></div>'
  if(mine){
-   creatorHeader($('creatorHeader'),account.user,profile,modal,close,preferences,showTab)
+   creatorHeader($('creatorHeader'),account.user,profile,modal,close,preferences,showTab,vercel&&account.user&&!account.user.creator?listProfile:null)
    syncFollows()
  }
  tabList($('filters'),filters,filter,f=>showTab(name,f))
@@ -5931,6 +5966,11 @@ function showTab(name,filter){
    if(drafts.length)profileGrid(grid,drafts,true)
    else grid.innerHTML='<p class="empty">Save a draft in Create video to resume it here.</p>'
    return
+ }
+ if(name==='discover'){
+   const lookup=document.createElement('button')
+   lookup.className='discoverSearch';lookup.innerHTML=icon('search',18)+'Search accounts, videos and sounds'
+   lookup.onclick=search;$('filters').before(lookup)
  }
  if(filter==='Trending'){
    grid.className='charts'
@@ -5952,13 +5992,106 @@ function showTab(name,filter){
    $('emptyAction').onclick=()=>create?createVideo():showTab('discover')
  }
 }
-function search(){
- modal('Search','<input id="query" type="search" autocomplete="off" placeholder="Search artists, sounds or genres" aria-label="Search"><div id="results"></div>')
- const input=$('query')
- function refresh(){
-   $('results').innerHTML=all().filter(t=>[t.title,t.artist,t.genre,t.mood].join(' ').toLowerCase().includes(input.value.trim().toLowerCase())).map(t=>`<button class="entry" data-play="${t.id}"><img src="${t.id===14?t.tile:t.cover}" alt="">${meta(t)}</button>`).join('')||'<p class="sub">No matches. Try a different name.</p>'
+const founders=['Moptucked','UNPDrum'].map(artist=>({artist,profileId:'creator-'+artist.toLowerCase(),remote:true}))
+const searchKey=s=>String(s||'').normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'')
+function matchScore(label,query){
+ const key=searchKey(label)
+ if(!query)return 1
+ if(key===query)return 100
+ if(key.startsWith(query))return 80
+ if(key.includes(query))return 60
+ if(query.length<4||Math.abs(key.length-query.length)>1)return 0
+ let i=0
+ while(i<key.length&&key[i]===query[i])i++
+ const a=key.slice(i),b=query.slice(i)
+ if(a.slice(1)===b||b.slice(1)===a||a.slice(1)===b.slice(1))return 35
+ return a[0]===b[1]&&a[1]===b[0]&&a.slice(2)===b.slice(2)?35:0
+}
+let directory=[],refreshSearch
+function people(){
+ const byId=new Map()
+ for(const t of communityPosts())if(t.profileId&&!byId.has(t.profileId))byId.set(t.profileId,t)
+ for(const p of [...founders,...directory]){
+   const post=byId.get(p.profileId)
+   byId.set(p.profileId,{...post,...p,remote:true,mine:p.mine||post?.mine||account.user?.id===p.profileId})
  }
- input.oninput=refresh;input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();$('results').querySelector('button')?.click()}};input.focus();refresh()
+ return [...byId.values()]
+}
+async function loadDirectory(){
+ if(vercel){
+   const data=await community('/profiles')
+   directory=data.profiles||[]
+ }
+ refreshSearch?.()
+}
+async function listProfile(info){
+ await community('/profiles','PUT',{handle:info.handle||account.user.name,display:info.display,listed:info.listed})
+}
+async function syncListing(){
+ if(!vercel||!account.user||account.user.creator)return
+ const info=localData('creator')
+ if(!info.pendingListing)return
+ try{
+   await listProfile(info)
+   if(localData('creator').pendingListing)localData('creator',{...info,pendingListing:false})
+ }catch{toast('Could not list your username. Retry in Edit profile.')}
+}
+function search(){
+ modal('Search','<input id="query" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Search @username, videos or sounds" aria-label="Search"><div id="searchTabs" class="tabs"></div><div id="results"></div><small id="searchStatus" role="status"></small>','peopleSearch')
+ const input=$('query'),results=$('results'),status=$('searchStatus')
+ let filter='All',loading=vercel,failed=false
+ function selectFilter(value){
+   filter=value
+   tabList($('searchTabs'),['All','Accounts','Videos','Sounds'],filter,selectFilter)
+   refresh()
+ }
+ function refresh(){
+   if(!input.isConnected)return
+   const query=searchKey(input.value),rows=[]
+   results.replaceChildren()
+   function group(type,list,score,render,open){
+     if(filter!=='All'&&type!==filter)return
+     const hits=list.map(t=>({t,score:score(t)})).filter(v=>v.score>0).sort((a,b)=>b.score-a.score)
+     if(!hits.length)return
+     const head=document.createElement('h3')
+     head.textContent=!query&&type==='Accounts'?'Suggested accounts':type
+     results.append(head)
+     const limit=filter==='All'?(query?6:4):hits.length
+     for(const {t} of hits.slice(0,limit)){
+       const b=document.createElement('button')
+       b.className='entry';b.innerHTML=render(t)
+       b.onclick=()=>{close();open(t)}
+       rows.push(b);results.append(b)
+     }
+     if(hits.length>limit){
+       const more=document.createElement('button')
+       more.className='moreResults';more.textContent='See all '+hits.length+' '+type.toLowerCase()
+       more.onclick=()=>selectFilter(type);results.append(more)
+     }
+   }
+   group('Accounts',people(),p=>{
+     const match=Math.max(matchScore(p.artist,query),matchScore(p.display,query))
+     if(!match)return 0
+     return match+(follows(p)?3:0)+(p.profileId.startsWith('creator-')?5:0)+(p.mine?-0.5:0)
+   },p=>'<img class="searchFace" alt="" src="'+esc(avatarSource(p))+'"><span><b>'+esc(p.display||p.artist)+'</b><small>@'+esc(p.artist)+(p.mine?' · You':follows(p)?' · Following':'')+'</small></span>'+icon('right',17),
+   p=>p.mine||p.local?showTab('profile'):showTab('creator',p))
+   function mediaScore(t){
+     return Math.max(...[t.title,t.artist,t.genre,t.mood].map(s=>matchScore(s,query)))
+   }
+   const render=t=>'<img alt="" src="'+esc(t.id===14?t.tile:t.cover)+'">'+meta(t)
+   group('Videos',all().filter(t=>t.remote||t.local),mediaScore,render,choose)
+   group('Sounds',tracks,mediaScore,render,choose)
+   results.scrollTop=0
+   status.textContent=failed?'Account directory unavailable. Showing saved results.':loading?'Looking up accounts…':rows.length?'':'No matches. Try a shorter name or another spelling.'
+ }
+ input.oninput=refresh
+ input.onkeydown=e=>{
+   if(e.key==='Enter'&&!e.isComposing){e.preventDefault();e.stopPropagation();results.querySelector('.entry')?.click()}
+ }
+ refreshSearch=refresh
+ cleanup=()=>{refreshSearch=null}
+ selectFilter('All');input.focus()
+ if(vercel)loadDirectory().catch(()=>{failed=true}).finally(()=>{loading=false;refresh()})
 }
 function preferences(){
  modal('Your taste',`<p class="sub">Choose a few sounds to shape your feed. Likes, saves, listening time and skips refine the order.</p>
@@ -6027,7 +6160,7 @@ function publicProfile(person){
    <button class="shareProfile" aria-label="Share profile">${icon('share',24)}</button></div>
    <section id="creatorHeader" aria-label="Profile">
    <div class="profileAvatar"><img src="${esc(avatarSource(person))}" alt=""></div>
-   <h1>${esc(person.artist)}</h1><div class="handle">@${esc(person.artist)}</div>
+   <h1>${esc(person.display||person.artist)}</h1><div class="handle">@${esc(person.artist)}</div>
    <div class="profileCounts">
      <span><b data-following>—</b>Following</span><span><b data-followers>—</b>Followers</span>
      <span><b>${items.reduce((n,p)=>n+Number(p.likes||0),0)}</b>Likes</span>
@@ -6038,7 +6171,7 @@ function publicProfile(person){
  <div class="gridTitle"><svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="3"><path d="M3 1v4m6-4v4m6-4v4M3 7v4m6-4v4m6-4v4M3 13v4m6-4v4m6-4v4"/></svg> Posted Videos · ${items.length}</div><div class="cards" id="catalog"></div>`
  root.querySelector('.creatorBar button').onclick=()=>accountSlide(false,()=>showTab('feed'))
  root.querySelector('.sendProfile').onclick=root.querySelector('.shareProfile').onclick=async()=>{
-   const url=location.origin+'/?profile=1&track='+encodeURIComponent(person.id)
+   const url=location.origin+'/?account='+encodeURIComponent(person.profileId)
    try{
      if(navigator.share)await navigator.share({title:person.artist,url})
      else{await navigator.clipboard.writeText(url);toast('Profile link copied')}
@@ -6076,7 +6209,8 @@ function publicProfile(person){
    card.firstElementChild.onclick=()=>openProfilePlayer(items,index)
    $('catalog').append(card)
  }
- watched(person)
+ if(!items.length)$('catalog').innerHTML='<p class="empty">No videos posted yet.</p>'
+ if(person.id)watched(person)
 }
 function artist(){
  const name=song.artist
@@ -6448,7 +6582,7 @@ const requested=get(new URLSearchParams(location.search).get('track'))
 const fresh=isNewListener()
 setSong(requested||(fresh?get(mix.find(id=>!profile.hidden.includes(id))):get(recommend(tracks,profile)[0]?.id))||tracks[0]);frame(0);shelfState()
 if(hosted){
- refreshFeed();setInterval(refreshFeed,20000)
+ syncListing();refreshFeed();setInterval(refreshFeed,20000)
  document.addEventListener('visibilitychange',refreshFeed)
  setTimeout(startFeed,3200)
 }
